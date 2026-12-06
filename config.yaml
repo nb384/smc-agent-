@@ -1,0 +1,37 @@
+# ===== SMC Trading Agent – Konfiguration =====
+
+# Börse für Kursdaten (öffentliche API, kein Account/Key nötig)
+# Optionen: binance, bybit, okx
+exchange: binance
+
+# Coins, die gescannt werden (Binance-Schreibweise, z.B. BTCUSDT)
+symbols:
+  - BTCUSDT
+  - ETHUSDT
+  - SOLUSDT
+  - XRPUSDT
+  - BNBUSDT
+
+# Multi-Timeframe: HTF bestimmt den Bias, LTF liefert den Entry
+htf: 4h          # Higher Timeframe (Bias / Marktstruktur)
+ltf: 15m         # Lower Timeframe (Sweep + CHoCH + FVG-Entry)
+
+# Scan-Intervall in Sekunden (300 = alle 5 Minuten)
+scan_interval: 300
+
+strategy:
+  swing_length: 3          # Kerzen links/rechts für Swing-Hoch/-Tief
+  htf_swing_length: 3
+  lookback: 60             # Wie viele LTF-Kerzen nach Setups durchsucht werden
+  min_rr: 2.0              # Mindest-Chance-Risiko-Verhältnis zu TP1
+  min_score: 60            # Signale unter diesem Score werden nicht gesendet
+  entry_mode: ce           # ce = 50% des FVG (Consequent Encroachment), edge = FVG-Kante
+  sl_buffer_atr: 0.15      # Puffer unter/über dem Sweep-Wick (in ATR)
+  require_htf_alignment: true   # Nur Trades in Richtung des HTF-Bias
+  killzones_utc:           # Bonus-Punkte, wenn das Setup in einer Killzone entstand
+    - [7, 10]              # London Open
+    - [12, 15]             # New York Open
+
+notify:
+  console: true
+  telegram: true           # Token & Chat-ID kommen aus .env / Umgebungsvariablen
