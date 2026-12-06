@@ -1,5 +1,6 @@
 """Signal-Versand: Konsole + Telegram."""
 import os
+import re
 
 import requests
 
@@ -27,15 +28,41 @@ def format_signal(sig) -> str:
     return "\n".join(lines)
 
 
+_TOKEN_RE = re.compile(r"\d{6,}:[A-Za-z0-9_-]{30,}")
+
+
+def _clean_token(raw: str | None) -> str | None:
+    """Holt den echten Token heraus – auch wenn Leerzeichen, Zeilenumbrüche,
+    'bot' davor oder die ganze BotFather-Nachricht mitkopiert wurden."""
+    if not raw:
+        return None
+    m = _TOKEN_RE.search(raw)
+    if m:
+        if m.group(0) != raw:
+            print("ℹ️  Token enthielt zusätzliche Zeichen – wurde automatisch bereinigt.")
+        return m.group(0)
+    print(f"⚠️  Token hat ein ungültiges Format ({len(raw.strip())} Zeichen, "
+          f"Doppelpunkt vorhanden: {':' in raw}). Erwartet: Ziffern, ':' und ca. 35 Zeichen.")
+    return raw.strip()
+
+
+def _clean_chat_id(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    m = re.search(r"-?\d{5,}", raw)
+    return m.group(0) if m else raw.strip()
+
+
 class Notifier:
     def __init__(self, cfg: dict):
         n = cfg.get("notify", {})
         self.console = n.get("console", True)
-        self.token = os.getenv("TELEGRAM_BOT_TOKEN")
-        self.chat_id = os.getenv("TELEGRAM_CHAT_ID")
+        self.token = _clean_token(os.getenv("TELEGRAM_BOT_TOKEN"))
+        self.chat_id = _clean_chat_id(os.getenv("TELEGRAM_CHAT_ID"))
         self.telegram = n.get("telegram", True) and bool(self.token and self.chat_id)
         if n.get("telegram", True) and not self.telegram:
-            print("⚠️  Telegram nicht konfiguriert (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID fehlen) – nur Konsole.")
+            missing = [k for k, v in (("TELEGRAM_BOT_TOKEN", self.token), ("TELEGRAM_CHAT_ID", self.chat_id)) if not v]
+            print(f"⚠️  Telegram nicht konfiguriert (fehlt: {', '.join(missing)}) – nur Konsole.")
 
     def send_text(self, text: str):
         if self.console:
