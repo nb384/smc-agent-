@@ -24,10 +24,21 @@ strategy:
   htf_swing_length: 3
   lookback: 60             # Wie viele LTF-Kerzen nach Setups durchsucht werden
   min_rr: 2.0              # Mindest-Chance-Risiko-Verhältnis zu TP1
-  min_score: 60            # Signale unter diesem Score werden nicht gesendet
+  min_score: 60            # Mindest-Score für Signale MIT dem HTF-Trend
   entry_mode: ce           # ce = 50% des FVG (Consequent Encroachment), edge = FVG-Kante
   sl_buffer_atr: 0.15      # Puffer unter/über dem Sweep-Wick (in ATR)
-  require_htf_alignment: true   # Nur Trades in Richtung des HTF-Bias
+  # --- Gegen-Trend-Signale ---
+  counter_trend: true          # auch Signale GEGEN den HTF-Trend senden (strengere Regeln)
+  counter_min_score: 55        # Mindest-Score für Gegen-Trend-Signale (max. möglich: 80, da HTF-Punkte fehlen)
+  counter_require_pa: true     # Gegen-Trend nur mit Pin Bar / Engulfing am Sweep
+  # --- Price Action / Struktur ---
+  displacement_atr: 1.3        # Kerzenkörper >= x ATR = Displacement (macht aus CHoCH einen MSS)
+  eq_tolerance_atr: 0.1        # Equal Highs/Lows: zwei Swings liegen <= x ATR auseinander
+  # --- Modell B: Retracement in den Order Block (ohne Sweep-Pflicht) ---
+  retrace_model: true          # Impuls + Strukturbruch → Rücklauf in OB/FVG am Ursprung
+  retrace_entry: edge          # edge = Zonen-Kante (Oberkante bei Long), ce = 50 % der Zone
+  retrace_min_impulse_atr: 4.0 # Impuls vom Ursprung bis zum Hoch muss >= x ATR groß sein
+  retrace_require_poi: true    # Zone nur aus POI: liegt in HTF-FVG ODER Sweep am Ursprung des Impulses
   killzones_utc:           # Bonus-Punkte, wenn das Setup in einer Killzone entstand
     - [7, 10]              # London Open
     - [12, 15]             # New York Open
