@@ -66,7 +66,8 @@ class Structure:
 def atr(df: pd.DataFrame, n: int = 14) -> pd.Series:
     pc = df["close"].shift(1)
     tr = pd.concat([df["high"] - df["low"], (df["high"] - pc).abs(), (df["low"] - pc).abs()], axis=1).max(axis=1)
-    return tr.rolling(n, min_periods=1).mean()
+    # Wilder-RMA wie TradingViews ta.atr – damit Bot und Indikator dieselben Schwellen nutzen
+    return tr.ewm(alpha=1 / n, adjust=False).mean()
 
 
 def find_swings(df: pd.DataFrame, n: int) -> list[Swing]:

@@ -45,7 +45,12 @@ strategy:
   eq_tolerance_atr: 0.1        # Equal Highs/Lows: zwei Swings liegen <= x ATR auseinander
   # --- Modell B: Retracement in den Order Block (ohne Sweep-Pflicht) ---
   retrace_model: true          # Impuls (Displacement + FVG) → erster Rücklauf in den OB am Ursprung
-  retrace_entry: edge          # edge = Zonen-Kante (Oberkante bei Long), ce = 50 % der Zone
+  retrace_entry: edge          # OB-Entry: edge = Zonen-Kante (Oberkante bei Long), ce = 50 % der Zone
+  retrace_zone: auto           # auto = Bot schätzt, wo der Rücklauf wahrscheinlich dreht: FVG oder OB; ob = nur OB; fvg = nur FVG
+  retrace_fvg_min_conf: 3      # auto: FVG nur bei >= x Bestätigungen (starker Impuls, HTF-Trend, Strukturbruch, großes FVG);
+                               #       unberührte Liquidität zwischen FVG und OB zählt -2 → dann OB
+                               # (FVG-Entry nutzt entry_mode: ce = 50 %, edge = FVG-Kante; SL bleibt unter dem OB)
+  retrace_fvg_max_pos: 0.5     # FVG zählt nur, wenn es in der unteren Hälfte des Impulses liegt (Discount); 1.0 = egal wo
   retrace_min_impulse_atr: 3.0 # Impuls vom Ursprung bis zum Hoch muss >= x ATR groß sein
   retrace_max_bars: 16         # Impuls muss innerhalb von x Kerzen die Mindestgröße erreichen
   retrace_require_poi: false   # true = nur Zonen in HTF-FVG oder mit Sweep am Ursprung (weniger Signale)

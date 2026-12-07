@@ -272,30 +272,75 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
         ob = next((k for k in range(org, max(org - 5, 0) - 1, -1) if (c[k] < o[k] if bull else c[k] > o[k])), org)
         top = h[ob] if bull else max(h[ob], h[org])
         bot = min(l[ob], l[org]) if bull else l[ob]
-        entry = (top if bull else bot) if edge else (top + bot) / 2
         after = range(ic + 1, last + 1)
         if any((c[k] < bot) if bull else (c[k] > top) for k in after):
             continue  # Zone gebrochen
-        touch_idx = next((k for k in after if (l[k] <= entry if bull else h[k] >= entry)), None)
-        leg_end = touch_idx if touch_idx is not None else last
-        leg_idx = max(range(org, leg_end + 1), key=fav)
-        leg_ext = h[leg_idx] if bull else l[leg_idx]
-        if touch_idx is None and last - leg_idx < 2:
-            continue  # Impuls läuft noch
         buf = s_cfg["sl_buffer_atr"] * a[org]
-        sl = bot - buf if bull else top + buf
-        risk = abs(entry - sl)
-        if risk <= 0:
-            continue
+        sl = bot - buf if bull else top + buf   # SL immer hinter Ursprung/OB = strukturelle Invalidierung
 
-        tps = _targets(df, struct, htf_struct, htf_fvgs, cfg, bull, entry, risk, leg_ext, tf_names[1])
-        if not tps:
+        # Entry-Zonen-Kandidaten: FVGs aus dem Impuls (zuerst die, die der Rücklauf zuerst erreicht), dann der OB
+        zone_mode = s_cfg.get("retrace_zone", "auto")
+        fvg_ce = s_cfg.get("entry_mode", "ce") == "ce"
+        peak = max(range(org, last + 1), key=fav)
+        zones = []
+        if zone_mode in ("auto", "fvg"):
+            imp = [g for g in fvgs if org <= g.idx <= peak and ((g.bottom >= bot) if bull else (g.top <= top))]
+            imp.sort(key=lambda g: g.top if bull else -g.bottom, reverse=True)
+            for g in imp:
+                ent = g.ce if fvg_ce else (g.top if bull else g.bottom)
+                zones.append(("FVG", g.top, g.bottom, ent, max(ic, g.idx + 1) + 1))
+        if zone_mode in ("auto", "ob"):
+            zones.append(("Order Block", top, bot, (top if bull else bot) if edge else (top + bot) / 2, ic + 1))
+
+        pick = None
+        zone_note = ""
+        ob_entry = (top if bull else bot) if edge else (top + bot) / 2
+        min_l = lambda i: l[i:last + 1].min() if bull else -h[i:last + 1].max()
+        for zk, ztop, zbot, entry, z_from in zones:
+            z_after = range(z_from, last + 1)
+            touch_idx = next((k for k in z_after if (l[k] <= entry if bull else h[k] >= entry)), None)
+            leg_end = touch_idx if touch_idx is not None else last
+            leg_idx = max(range(org, leg_end + 1), key=fav)
+            leg_ext = h[leg_idx] if bull else l[leg_idx]
+            if touch_idx is None and last - leg_idx < 2:
+                break  # Impuls läuft noch – später erneut prüfen
+            # FVG nur im Discount (Long) / Premium (Short) des Impulses – sonst zu nah am Hoch, SL zu weit
+            if zk == "FVG" and abs(entry - org_px) > s_cfg.get("retrace_fvg_max_pos", 0.5) * abs(leg_ext - org_px):
+                continue
+            # Auto: hält das FVG wahrscheinlich, oder läuft der Kurs eher bis in den OB?
+            if zk == "FVG" and zone_mode == "auto":
+                imp_x = abs(leg_ext - org_px) / a[org]
+                has_brk = any(org < b.idx <= leg_end for b in breaks)
+                big_gap = (ztop - zbot) >= 0.5 * a[org]
+                # unberührte Liquidität (Swing-Tiefs) zwischen FVG und OB zieht den Kurs meist tiefer
+                liq = [x for x in struct.swings if x.kind == ("low" if bull else "high") and x.confirmed_at <= last
+                       and ((top < x.price < entry) if bull else (entry < x.price < bot))
+                       and ((min_l(x.idx + 1) > x.price) if bull else (min_l(x.idx + 1) > -x.price))]
+                pro = [t for t, ok in (("starker Impuls", imp_x >= 1.5 * imp_min), ("mit HTF-Trend", aligned),
+                                       ("Strukturbruch im Impuls", has_brk), ("großes FVG", big_gap)) if ok]
+                prob = len(pro) - (2 if liq else 0)
+                if prob < s_cfg.get("retrace_fvg_min_conf", 3):
+                    why = "Liquidität zwischen FVG und OB" if liq else "zu wenig Bestätigung"
+                    zone_note = (f"FVG {zbot:.6g} – {ztop:.6g} übersprungen ({why}) → "
+                                 f"Kurs läuft wahrscheinlich bis in den OB")
+                    continue
+                zone_note = (f"FVG gewählt ({', '.join(pro)}) – Alternativ-Entry: OB-Kante {ob_entry:.6g}")
+            risk = abs(entry - sl)
+            if risk <= 0 or ((entry <= sl) if bull else (entry >= sl)):
+                continue
+            tps = _targets(df, struct, htf_struct, htf_fvgs, cfg, bull, entry, risk, leg_ext, tf_names[1])
+            if not tps:
+                continue  # CRV reicht nicht → nächste (tiefere) Zone
+            if touch_idx is not None and (max(h[touch_idx:]) >= tps[0][0] if bull else min(l[touch_idx:]) <= tps[0][0]):
+                continue  # schon gelaufen
+            pick = (zk, ztop, zbot, entry, touch_idx, leg_end, leg_ext, risk, tps)
+            break
+        if pick is None:
             continue
+        zk, ztop, zbot, entry, touch_idx, leg_end, leg_ext, risk, tps = pick
         tp1 = tps[0][0]
         tp2 = tps[1][0] if len(tps) > 1 else None
         tp3 = tps[2][0] if len(tps) > 2 else None
-        if touch_idx is not None and (max(h[touch_idx:]) >= tp1 if bull else min(l[touch_idx:]) <= tp1):
-            continue  # schon gelaufen
 
         # 3) Konfluenzen
         brk = next((b for b in reversed(breaks) if org < b.idx <= leg_end), None)
@@ -327,7 +372,12 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
         reasons = [f"HTF-Bias ({tf_names[1]}) {word}" if aligned
                    else f"⚠️ Gegen den HTF-Bias ({tf_names[1]} {'bärisch' if bull else 'bullisch'})",
                    f"Impuls {imp_atr:.1f}× ATR mit FVG" + (f", {kind} @ {brk.level:.6g}" if brk else " (noch ohne Strukturbruch)"),
-                   f"Rücklauf in Order Block {bot:.6g} – {top:.6g} (Entry an der {'Kante' if edge else '50 %-Linie'})"]
+                   (f"Rücklauf in Order Block {bot:.6g} – {top:.6g} (Entry an der {'Kante' if edge else '50 %-Linie'})"
+                    if zk == "Order Block" else
+                    f"Rücklauf ins FVG {zbot:.6g} – {ztop:.6g} (Entry {'50 % / CE' if fvg_ce else 'an der Kante'}), "
+                    f"Order Block {bot:.6g} – {top:.6g} darunter schützt den SL")]
+        if zone_note:
+            reasons.append(zone_note)
         if swept:
             reasons.append(f"Liquidity Sweep am Ursprung ({'SSL' if bull else 'BSL'})")
         if htf_poi:
@@ -343,7 +393,7 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
             status="ENTRY ERREICHT" if touch_idx is not None else "LIMIT",
             entry=entry, sl=sl, tp1=tp1, tp2=tp2, tp3=tp3, tp_src=[x[1] for x in tps], rr=round(abs(tp1 - entry) / risk, 2), score=min(score, 100),
             htf_bias=htf_struct.trend, ltf=tf_names[0], htf=tf_names[1],
-            trend_mode="GEGEN TREND" if counter else "MIT TREND", structure=kind, model="Retracement (OB/FVG)",
+            trend_mode="GEGEN TREND" if counter else "MIT TREND", structure=kind, model=f"Retracement ({'FVG' if zk == 'FVG' else 'OB'})",
             reasons=reasons, sweep_time=t0, key=f"{symbol}|{direction}|R|{t0.isoformat()}",
         )
     return None
