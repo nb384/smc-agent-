@@ -71,19 +71,25 @@ class Notifier:
             missing = [k for k, v in (("TELEGRAM_BOT_TOKEN", self.token), ("TELEGRAM_CHAT_ID", self.chat_id)) if not v]
             print(f"⚠️  Telegram nicht konfiguriert (fehlt: {', '.join(missing)}) – nur Konsole.")
 
-    def send_text(self, text: str):
+    def send_text(self, text: str, reply_to=None):
+        """Schickt die Nachricht; gibt die Telegram-message_id zurück (für Antworten auf das Signal)."""
         if self.console:
-            import re
             print(re.sub(r"</?[a-z]+>", "", text) + "\n" + "-" * 50)
         if self.telegram:
+            payload = {"chat_id": self.chat_id, "text": text, "parse_mode": "HTML",
+                       "disable_web_page_preview": True}
+            if reply_to:
+                payload["reply_to_message_id"] = reply_to
+                payload["allow_sending_without_reply"] = True
             try:
-                r = requests.post(f"https://api.telegram.org/bot{self.token}/sendMessage",
-                                  json={"chat_id": self.chat_id, "text": text, "parse_mode": "HTML",
-                                        "disable_web_page_preview": True}, timeout=15)
+                r = requests.post(f"https://api.telegram.org/bot{self.token}/sendMessage", json=payload, timeout=15)
                 if not r.ok:
                     print(f"Telegram-Fehler: {r.status_code} {r.text[:200]}")
+                    return None
+                return r.json().get("result", {}).get("message_id")
             except requests.RequestException as e:
                 print(f"Telegram nicht erreichbar: {e}")
+        return None
 
     def send(self, sig):
-        self.send_text(format_signal(sig))
+        return self.send_text(format_signal(sig))

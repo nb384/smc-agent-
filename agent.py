@@ -17,6 +17,7 @@ import yaml
 from data import fetch_with_fallback
 from notifier import Notifier
 from strategy import analyze
+import tracker
 
 BASE = Path(__file__).parent
 STATE_FILE = BASE / "state.json"
@@ -60,9 +61,15 @@ def scan(cfg: dict, notifier: Notifier, state: dict) -> int:
             for sig in analyze(sym, cache[tf["ltf"]], cache[tf["htf"]], cfg, tf):
                 if sig.key in state["sent"]:
                     continue
-                notifier.send(sig)
+                msg_id = notifier.send(sig)
                 state["sent"][sig.key] = datetime.now(timezone.utc).isoformat()
+                tracker.register(state, sig, float(cache[tf["ltf"]]["close"].iloc[-1]), msg_id, cfg)
                 sent += 1
+        # laufende Trades prüfen (Zone nah? Entry? TP / SL?) – neue Signale starten ab der nächsten Kerze
+        try:
+            tracker.update(state, sym, cache, fetch_with_fallback, cfg, notifier)
+        except Exception as e:
+            print(f"[{sym}] Tracking-Fehler: {e}")
     if failed:
         _alert_data_error(notifier, state, failed)
     save_state(state)

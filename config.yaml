@@ -7,10 +7,11 @@ exchange: binance
 # Coins, die gescannt werden (Binance-Schreibweise, z.B. BTCUSDT)
 symbols:
   - BTCUSDT
-  - ETHUSDT
-  - SOLUSDT
   - XRPUSDT
-  - BNBUSDT
+  # weitere bei Bedarf wieder einkommentieren:
+  # - ETHUSDT
+  # - SOLUSDT
+  # - BNBUSDT
 
 # Multi-Timeframe: jede Zeile = ein eigener Scan (ltf = Setup-/Entry-Chart, htf = Bias-Chart)
 # Optional pro Zeile: min_score / counter_min_score (strenger) und
@@ -51,6 +52,13 @@ strategy:
   killzones_utc:           # Bonus-Punkte, wenn das Setup in einer Killzone entstand
     - [7, 10]              # London Open
     - [12, 15]             # New York Open
+
+# Trade-Verfolgung: Nachrichten als Antwort auf das Signal in Telegram
+tracking:
+  enabled: true
+  approach_risk_mult: 1.0      # Vorwarnung, wenn der Kurs <= 1× SL-Abstand vom Entry entfernt ist
+  breakeven_after_tp1: true    # nach TP1: SL gedanklich auf Entry (Rest wird bei Entry als Break-even gemeldet)
+  max_age_bars: 100            # Setup verfällt, wenn der Entry nach x Kerzen (Signal-Timeframe) nicht kam
 
 notify:
   console: true
