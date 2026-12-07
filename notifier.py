@@ -12,18 +12,25 @@ def _fmt(p: float) -> str:
 def format_signal(sig) -> str:
     arrow = "🟢 LONG" if sig.direction == "LONG" else "🔴 SHORT"
     risk_pct = abs(sig.entry - sig.sl) / sig.entry * 100
+    counter = getattr(sig, "trend_mode", "MIT TREND") == "GEGEN TREND"
+    mode = "⚠️ <b>GEGEN TREND</b>" if counter else "✅ <b>MIT TREND</b>"
     lines = [
         f"{arrow}  <b>{sig.symbol}</b>   ({sig.ltf} Entry / {sig.htf} Bias)",
+        f"{mode} · {getattr(sig, 'structure', '')} · {getattr(sig, 'model', '')}",
         f"Status: <b>{sig.status}</b>   Score: <b>{sig.score}/100</b>",
         "",
         f"Entry:  <code>{_fmt(sig.entry)}</code>",
         f"SL:     <code>{_fmt(sig.sl)}</code>  ({risk_pct:.2f} %)",
-        f"TP1:    <code>{_fmt(sig.tp1)}</code>  (CRV {sig.rr})",
     ]
-    if sig.tp2:
-        rr2 = abs(sig.tp2 - sig.entry) / abs(sig.entry - sig.sl)
-        lines.append(f"TP2:    <code>{_fmt(sig.tp2)}</code>  (CRV {rr2:.2f})")
+    src = list(getattr(sig, "tp_src", []) or [])
+    risk = abs(sig.entry - sig.sl)
+    for n, tp in enumerate((sig.tp1, sig.tp2, getattr(sig, "tp3", None)), 1):
+        if tp:
+            tag = f" · {src[n - 1]}" if len(src) >= n else ""
+            lines.append(f"TP{n}:    <code>{_fmt(tp)}</code>  (CRV {abs(tp - sig.entry) / risk:.2f}){tag}")
     lines += ["", "<b>Konfluenzen:</b>"] + [f"• {r}" for r in sig.reasons]
+    if counter:
+        lines += ["", "💡 <i>Gegen-Trend: kleinere Position, TP1 sichern, SL danach auf Entry.</i>"]
     lines += ["", "<i>Keine Anlageberatung. Risiko pro Trade begrenzen.</i>"]
     return "\n".join(lines)
 

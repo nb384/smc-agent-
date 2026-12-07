@@ -45,20 +45,24 @@ def save_state(state: dict):
 def scan(cfg: dict, notifier: Notifier, state: dict) -> int:
     sent = 0
     failed = []
+    tfs = cfg.get("timeframes") or [{"ltf": cfg["ltf"], "htf": cfg["htf"]}]
     for sym in cfg["symbols"]:
-        try:
-            ltf = fetch_with_fallback(cfg["exchange"], sym, cfg["ltf"], 300)
-            htf = fetch_with_fallback(cfg["exchange"], sym, cfg["htf"], 300)
-        except Exception as e:
-            print(f"[{sym}] Daten-Fehler: {e}")
-            failed.append(f"{sym}: {str(e)[:150]}")
-            continue
-        for sig in analyze(sym, ltf, htf, cfg):
-            if sig.key in state["sent"]:
+        cache = {}
+        for tf in tfs:
+            try:
+                for t in (tf["ltf"], tf["htf"]):
+                    if t not in cache:
+                        cache[t] = fetch_with_fallback(cfg["exchange"], sym, t, 300)
+            except Exception as e:
+                print(f"[{sym} {tf['ltf']}] Daten-Fehler: {e}")
+                failed.append(f"{sym} {tf['ltf']}: {str(e)[:150]}")
                 continue
-            notifier.send(sig)
-            state["sent"][sig.key] = datetime.now(timezone.utc).isoformat()
-            sent += 1
+            for sig in analyze(sym, cache[tf["ltf"]], cache[tf["htf"]], cfg, tf):
+                if sig.key in state["sent"]:
+                    continue
+                notifier.send(sig)
+                state["sent"][sig.key] = datetime.now(timezone.utc).isoformat()
+                sent += 1
     if failed:
         _alert_data_error(notifier, state, failed)
     save_state(state)
@@ -91,7 +95,9 @@ def main():
         return
 
     state = load_state()
-    print(f"SMC Agent gestartet – {len(cfg['symbols'])} Märkte, {cfg['htf']}/{cfg['ltf']}, Börse: {cfg['exchange']}")
+    tfs = cfg.get("timeframes") or [{"ltf": cfg["ltf"], "htf": cfg["htf"]}]
+    print(f"SMC Agent gestartet – {len(cfg['symbols'])} Märkte, "
+          f"{', '.join(t['htf'] + '/' + t['ltf'] for t in tfs)}, Börse: {cfg['exchange']}")
     while True:
         t0 = time.time()
         n = scan(cfg, notifier, state)

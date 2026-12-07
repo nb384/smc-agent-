@@ -172,3 +172,47 @@ def dealing_range(struct: Structure) -> tuple[float, float] | None:
     if not highs or not lows:
         return None
     return lows[-1].price, highs[-1].price
+
+
+# ───────────── Price Action & Liquiditäts-Details ─────────────
+
+def price_action(df: pd.DataFrame, i: int, direction: str) -> list[str]:
+    """Bestätigungsmuster an der Sweep-Kerze (i) bzw. der Kerze danach."""
+    o, h, l, c = (df[k].values for k in ("open", "high", "low", "close"))
+    pats = []
+    rng, body = h[i] - l[i], abs(c[i] - o[i])
+    if rng > 0:
+        if direction == "bull":
+            wick = min(o[i], c[i]) - l[i]
+            if wick >= 2 * body and wick >= 0.5 * rng and c[i] >= l[i] + 0.5 * rng:
+                pats.append("Pin Bar (Ablehnung)")
+        else:
+            wick = h[i] - max(o[i], c[i])
+            if wick >= 2 * body and wick >= 0.5 * rng and c[i] <= h[i] - 0.5 * rng:
+                pats.append("Pin Bar (Ablehnung)")
+    for j in (i, i + 1):
+        if 1 <= j < len(df):
+            if direction == "bull" and c[j] > o[j] and c[j - 1] < o[j - 1] and c[j] >= o[j - 1] and o[j] <= c[j - 1]:
+                pats.append("Bullish Engulfing")
+                break
+            if direction == "bear" and c[j] < o[j] and c[j - 1] > o[j - 1] and c[j] <= o[j - 1] and o[j] >= c[j - 1]:
+                pats.append("Bearish Engulfing")
+                break
+    return pats
+
+
+def has_displacement(df: pd.DataFrame, start: int, end: int, direction: str, atr_mult: float) -> bool:
+    """Starke Impulskerze (Körper >= atr_mult × ATR) in Richtung des Moves."""
+    o, c = df["open"].values, df["close"].values
+    a = atr(df).values
+    for k in range(max(start, 0), min(end, len(df) - 1) + 1):
+        body = (c[k] - o[k]) if direction == "bull" else (o[k] - c[k])
+        if body >= atr_mult * a[k]:
+            return True
+    return False
+
+
+def is_equal_level(swings: list[Swing], sweep: Sweep, kind: str, tol: float, lookback: int = 50) -> bool:
+    """Equal Lows/Highs: ein weiteres Swing-Level fast auf gleicher Höhe = mehr Liquidität."""
+    return any(s.kind == kind and s.idx != sweep.swing_idx and sweep.swing_idx - lookback <= s.idx < sweep.swing_idx
+               and abs(s.price - sweep.level) <= tol for s in swings)
