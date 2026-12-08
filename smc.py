@@ -217,3 +217,51 @@ def is_equal_level(swings: list[Swing], sweep: Sweep, kind: str, tol: float, loo
     """Equal Lows/Highs: ein weiteres Swing-Level fast auf gleicher Höhe = mehr Liquidität."""
     return any(s.kind == kind and s.idx != sweep.swing_idx and sweep.swing_idx - lookback <= s.idx < sweep.swing_idx
                and abs(s.price - sweep.level) <= tol for s in swings)
+
+
+# ───────────── Supply & Demand ─────────────
+
+@dataclass
+class SDZone:
+    idx: int               # Abflug-Kerze (Departure)
+    time: pd.Timestamp
+    top: float
+    bottom: float
+    direction: str         # "bull" = Demand, "bear" = Supply
+    touched_at: int | None = None   # erste Rückkehr in die Zone (danach nicht mehr "frisch")
+    broken_at: int | None = None    # Schlusskurs jenseits der Zone = ungültig
+
+
+def find_sd_zones(df: pd.DataFrame, depart_atr: float = 1.5, base_atr: float = 1.0, base_max: int = 4) -> list[SDZone]:
+    """Supply/Demand nach Base + Abflug: 1–base_max kleine Kerzen (Range <= base_atr × ATR),
+    danach eine starke Kerze (Körper >= depart_atr × ATR).
+    Demand (Abflug nach oben): Zone = höchster Kerzenkörper der Base bis tiefstes Tief.
+    Supply (Abflug nach unten): tiefster Körper der Base bis höchstes Hoch."""
+    o, h, l, c = (df[k].values for k in ("open", "high", "low", "close"))
+    a = atr(df).values
+    t = df["time"]
+    out = []
+    for i in range(1, len(df)):
+        body = c[i] - o[i]
+        if abs(body) < depart_atr * a[i]:
+            continue
+        n = 0
+        while n < base_max and i - n - 1 >= 0 and (h[i - n - 1] - l[i - n - 1]) <= base_atr * a[i - n - 1]:
+            n += 1
+        if n == 0:
+            continue
+        base = range(i - n, i)
+        if body > 0:
+            z = SDZone(i, t.iloc[i], max(max(o[k], c[k]) for k in base), min(l[k] for k in base), "bull")
+        else:
+            z = SDZone(i, t.iloc[i], max(h[k] for k in base), min(min(o[k], c[k]) for k in base), "bear")
+        if out and out[-1].direction == z.direction and i - out[-1].idx <= 3:
+            continue  # gleiche Bewegung, Zone schon erfasst
+        for j in range(i + 1, len(df)):
+            if z.touched_at is None and ((l[j] <= z.top) if z.direction == "bull" else (h[j] >= z.bottom)):
+                z.touched_at = j
+            if (c[j] < z.bottom) if z.direction == "bull" else (c[j] > z.top):
+                z.broken_at = j
+                break
+        out.append(z)
+    return out

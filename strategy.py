@@ -62,6 +62,25 @@ def _in_killzone(ts: pd.Timestamp, zones) -> bool:
     return any(a <= ts.hour < b for a, b in zones)
 
 
+def _sd_hit(cfg, df, direction, top, bot, since_idx):
+    """Liegt die Entry-Zone in einer gültigen Demand- (Long) bzw. Supply-Zone (Short)?
+    Die S/D-Zone muss vor dem Setup entstanden, ungebrochen und bis dahin unberührt (frisch) sein.
+    Rückgabe: Timeframe-Name der Zone (HTF bevorzugt) oder None."""
+    sd = cfg["strategy"].get("_sd")
+    if not sd:
+        return None
+    since_t = df["time"].iloc[since_idx]
+    for tf_name, zones, frame in (sd["htf_name"], sd["htf"], sd["htf_df"]), (sd["ltf_name"], sd["ltf"], df):
+        for z in zones:
+            if z.direction != direction or z.broken_at is not None or z.time > since_t:
+                continue
+            if z.touched_at is not None and frame["time"].iloc[z.touched_at] < since_t:
+                continue  # schon vorher angelaufen → nicht mehr frisch
+            if z.bottom <= top and z.top >= bot:
+                return tf_name
+    return None
+
+
 def _targets(df, struct, htf_struct, htf_fvgs, cfg, bull, entry, risk, leg_ext, tf_htf):
     """Bis zu 3 Ziele, nur in noch nicht abgeholter Richtung (jenseits des Impuls-Extrems).
     Kandidaten: Liquidität (Swing-Hochs/-Tiefs, EQH/EQL, HTF-Swings) und gegenläufige POIs
@@ -87,6 +106,14 @@ def _targets(df, struct, htf_struct, htf_fvgs, cfg, bull, entry, risk, leg_ext, 
     for g in htf_fvgs:
         if g.direction == opp and g.mitigated_at is None:
             cands.append((g.bottom if bull else g.top, f"{tf_htf}-FVG (POI)"))
+    sd = cfg["strategy"].get("_sd")
+    if sd:  # frische gegenläufige Supply/Demand-Zonen als Ziel (nahe Kante)
+        for tf_name, zones in ((sd["ltf_name"], sd["ltf"]), (sd["htf_name"], sd["htf"])):
+            for z in zones:
+                if z.direction == opp and z.broken_at is None and z.touched_at is None:
+                    lab = "Supply" if bull else "Demand"
+                    cands.append((z.bottom if bull else z.top,
+                                  f"{lab} (POI)" if tf_name == sd["ltf_name"] else f"{tf_name}-{lab} (POI)"))
     for b in struct.breaks:
         if b.direction != opp:
             continue
@@ -211,6 +238,10 @@ def _setup(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
             if (entry < mid) if bull else (entry > mid):
                 score += 10
                 reasons.append(f"Entry im {'Discount' if bull else 'Premium'} der HTF-Range")
+        sd_a = _sd_hit(cfg, df, direction, zone.top, zone.bottom, sw.idx)
+        if sd_a:
+            score += 10 if sd_a == tf_names[1] else 7
+            reasons.append(f"Zone liegt in frischer {'Demand' if bull else 'Supply'}-Zone ({sd_a})")
         kz_a = _in_killzone(df["time"].iloc[sw.idx], s_cfg["killzones_utc"])
         if kz_a:
             score += 5
@@ -221,7 +252,8 @@ def _setup(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
             continue
         feats = {"modell": "Sweep", "tf": tf_names[0], "trend": "gegen" if counter else "mit", "struktur": kind,
                  "zone": "FVG" if gaps else "OB", "price_action": bool(pa), "equal_level": bool(eq),
-                 "killzone": bool(kz_a), "symbol": symbol, "richtung": "LONG" if bull else "SHORT"}
+                 "killzone": bool(kz_a), "sd_zone": sd_a or "keine", "symbol": symbol,
+                 "richtung": "LONG" if bull else "SHORT"}
 
         sweep_time = df["time"].iloc[sw.idx]
         return Signal(
@@ -361,6 +393,7 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
                     and any((c[k] > s.price) if bull else (c[k] < s.price) for k in range(org, min(org + 3, last + 1)))
                     for s in prior)
         kz = _in_killzone(df["time"].iloc[org], s_cfg["killzones_utc"])
+        sd_b = _sd_hit(cfg, df, direction, max(ztop, top), min(zbot, bot), org)
 
         if s_cfg.get("retrace_require_poi", False) and not (htf_poi or swept):
             continue
@@ -370,12 +403,13 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
 
         score = 20 + (20 if aligned else 0) + {"MSS": 15, "CHoCH": 12, "BOS": 10, "Displacement": 6}[kind] \
             + (12 if imp_atr >= 1.5 * imp_min else 6) + (10 if disc else 0) + (10 if htf_poi else 0) \
-            + (8 if swept else 0) + (5 if kz else 0)
+            + (8 if swept else 0) + (5 if kz else 0) + ((10 if sd_b == tf_names[1] else 7) if sd_b else 0)
         if score < (s_cfg.get("counter_min_score", 55) if counter else s_cfg["min_score"]) - s_cfg.get("_slack", 0):
             continue
         feats = {"modell": "Retracement", "tf": tf_names[0], "trend": "gegen" if counter else "mit", "struktur": kind,
                  "zone": "FVG" if zk == "FVG" else "OB", "sweep": bool(swept), "htf_fvg": bool(htf_poi),
                  "killzone": bool(kz), "discount": bool(disc), "starker_impuls": bool(imp_atr >= 1.5 * imp_min),
+                 "sd_zone": sd_b or "keine",
                  "symbol": symbol, "richtung": "LONG" if bull else "SHORT"}
 
         reasons = [f"HTF-Bias ({tf_names[1]}) {word}" if aligned
@@ -391,6 +425,8 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
             reasons.append(f"Liquidity Sweep am Ursprung ({'SSL' if bull else 'BSL'})")
         if htf_poi:
             reasons.append(f"Zone liegt in einem {tf_names[1]}-FVG")
+        if sd_b:
+            reasons.append(f"Zone liegt in frischer {'Demand' if bull else 'Supply'}-Zone ({sd_b})")
         if disc:
             reasons.append(f"Zone im {'Discount' if bull else 'Premium'} des Impulses")
         if kz:
@@ -426,6 +462,11 @@ def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, 
     htf_struct = smc.market_structure(htf_df, s_cfg["htf_swing_length"])
     htf_fvgs = smc.find_fvgs(htf_df)
     names = (tf["ltf"], tf["htf"])
+    if s_cfg.get("supply_demand", True):
+        sd_kw = dict(depart_atr=s_cfg.get("sd_depart_atr", 1.3), base_atr=s_cfg.get("sd_base_atr", 1.0),
+                     base_max=s_cfg.get("sd_base_max", 4))
+        s_cfg["_sd"] = {"ltf": smc.find_sd_zones(ltf_df, **sd_kw), "htf": smc.find_sd_zones(htf_df, **sd_kw),
+                        "htf_df": htf_df, "ltf_name": names[0], "htf_name": names[1]}
     out = []
     for direction in ("bull", "bear"):
         cands = [_setup(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names)]
