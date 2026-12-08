@@ -59,7 +59,9 @@
     "5m|XRPUSDT|bull|R|2026-12-07T20:15:00+00:00": "2026-12-07T21:24:47.856422+00:00",
     "1m|XRPUSDT|bear|R|2026-12-07T21:06:00+00:00": "2026-12-07T21:24:48.887211+00:00",
     "1m|XRPUSDT|bear|R|2026-12-07T22:05:00+00:00": "2026-12-07T22:30:44.752737+00:00",
-    "5m|XRPUSDT|bull|R|2026-12-07T22:20:00+00:00": "2026-12-07T23:32:08.120963+00:00"
+    "5m|XRPUSDT|bull|R|2026-12-07T22:20:00+00:00": "2026-12-07T23:32:08.120963+00:00",
+    "1m|BTCUSDT|bear|R|2026-12-08T00:14:00+00:00": "2026-12-08T00:38:36.426801+00:00",
+    "1m|XRPUSDT|bear|R|2026-12-08T00:27:00+00:00": "2026-12-08T00:38:40.533758+00:00"
   },
   "open": {
     "15m|XRPUSDT|bear|R|2026-12-07T15:30:00+00:00": {
@@ -79,7 +81,7 @@
       "be": false,
       "msg_id": 70,
       "created": "2026-12-07T17:47:29.198578+00:00",
-      "last_ts": "2026-12-08T00:26:00+00:00"
+      "last_ts": "2026-12-08T00:37:00+00:00"
     },
     "5m|XRPUSDT|bull|R|2026-12-07T17:30:00+00:00": {
       "symbol": "XRPUSDT",
@@ -98,7 +100,73 @@
       "be": false,
       "msg_id": 76,
       "created": "2026-12-07T18:48:10.552828+00:00",
-      "last_ts": "2026-12-08T00:26:00+00:00"
+      "last_ts": "2026-12-08T00:37:00+00:00"
+    },
+    "1m|BTCUSDT|bear|R|2026-12-08T00:14:00+00:00": {
+      "symbol": "BTCUSDT",
+      "long": false,
+      "ltf": "1m",
+      "entry": 47345.44,
+      "sl": 47582.42901066858,
+      "tps": [
+        46757.99,
+        46479.3,
+        46379.22
+      ],
+      "stage": "wait",
+      "near_sent": false,
+      "hits": 0,
+      "be": false,
+      "msg_id": 102,
+      "features": {
+        "modell": "Retracement",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "zone": "FVG",
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "symbol": "BTCUSDT",
+        "richtung": "SHORT"
+      },
+      "created": "2026-12-08T00:38:36.426973+00:00",
+      "last_ts": null
+    },
+    "1m|XRPUSDT|bear|R|2026-12-08T00:27:00+00:00": {
+      "symbol": "XRPUSDT",
+      "long": false,
+      "ltf": "1m",
+      "entry": 0.7882499999999999,
+      "sl": 0.7894482002484368,
+      "tps": [
+        0.7849,
+        0.782,
+        0.7739
+      ],
+      "stage": "wait",
+      "near_sent": false,
+      "hits": 0,
+      "be": false,
+      "msg_id": 103,
+      "features": {
+        "modell": "Retracement",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "created": "2026-12-08T00:38:40.533927+00:00",
+      "last_ts": null
     }
   }
 }
