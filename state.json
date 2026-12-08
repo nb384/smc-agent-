@@ -109,7 +109,8 @@
     "15m|XRPUSDT|bear|R|2026-12-08T13:45:00+00:00": "2026-12-08T17:32:07.825402+00:00",
     "1m|XRPUSDT|bull|R|2026-12-08T18:01:00+00:00": "2026-12-08T18:25:52.242783+00:00",
     "1m|BTCUSDT|bear|R|2026-12-08T19:16:00+00:00": "2026-12-08T19:33:57.790136+00:00",
-    "5m|XRPUSDT|bear|2026-12-08T18:05:00+00:00": "2026-12-08T19:34:00.559964+00:00"
+    "5m|XRPUSDT|bear|2026-12-08T18:05:00+00:00": "2026-12-08T19:34:00.559964+00:00",
+    "1m|XRPUSDT|bear|R|2026-12-08T22:16:00+00:00": "2026-12-08T22:27:42.349717+00:00"
   },
   "open": {
     "15m|BTCUSDT|bear|2026-12-08T12:15:00+00:00": {
@@ -142,7 +143,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T15:14:53.695400+00:00",
-      "last_ts": "2026-12-08T21:25:00+00:00"
+      "last_ts": "2026-12-08T22:26:00+00:00"
     },
     "15m|XRPUSDT|bear|2026-12-08T11:00:00+00:00": {
       "symbol": "XRPUSDT",
@@ -174,7 +175,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T15:15:01.383457+00:00",
-      "last_ts": "2026-12-08T21:25:00+00:00"
+      "last_ts": "2026-12-08T22:26:00+00:00"
     },
     "15m|XRPUSDT|bear|R|2026-12-08T13:45:00+00:00": {
       "symbol": "XRPUSDT",
@@ -208,7 +209,41 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T17:32:07.825587+00:00",
-      "last_ts": "2026-12-08T21:25:00+00:00"
+      "last_ts": "2026-12-08T22:26:00+00:00"
+    },
+    "1m|XRPUSDT|bear|R|2026-12-08T22:16:00+00:00": {
+      "symbol": "XRPUSDT",
+      "long": false,
+      "ltf": "1m",
+      "entry": 0.7922,
+      "sl": 0.7935930220936283,
+      "tps": [
+        0.7894,
+        0.7893,
+        0.7889
+      ],
+      "stage": "wait",
+      "near_sent": true,
+      "hits": 0,
+      "be": false,
+      "msg_id": 254,
+      "features": {
+        "modell": "Retracement",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "created": "2026-12-08T22:27:42.349904+00:00",
+      "last_ts": null
     }
   },
   "closed_total": 33,
