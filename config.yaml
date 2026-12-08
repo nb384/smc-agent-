@@ -65,6 +65,18 @@ tracking:
   breakeven_after_tp1: true    # nach TP1: SL gedanklich auf Entry (Rest wird bei Entry als Break-even gemeldet)
   max_age_bars: 100            # Setup verfällt, wenn der Entry nach x Kerzen (Signal-Timeframe) nicht kam
 
+# Lernen aus den eigenen Trade-Ergebnissen (TP/SL aus der Trade-Verfolgung)
+learning:
+  enabled: true
+  min_trades: 15               # erst ab so vielen abgeschlossenen Trades anpassen
+  min_feature_trades: 6        # ein Merkmal (z.B. "5m" oder "FVG") braucht mind. x Trades
+  points_per_10pct: 5          # 10 % bessere Trefferquote als der Schnitt = +5 Score-Punkte
+  prior_strength: 10           # Dämpfung: kleine Stichproben zählen weniger
+  max_adjust: 15               # maximal ±15 Punkte pro Setup
+  min_zone_trades: 10          # FVG vs. OB erst vergleichen, wenn beide je 10 Trades haben
+  report_every: 10             # alle 10 abgeschlossenen Trades ein Lern-Bericht in Telegram
+  keep_trades: 1000
+
 notify:
   console: true
   telegram: true           # Token & Chat-ID kommen aus .env / Umgebungsvariablen

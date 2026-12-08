@@ -55,6 +55,7 @@ class Signal:
     key: str = ""
     tp3: float | None = None
     tp_src: list = field(default_factory=list)   # Herkunft von TP1/TP2/TP3 (Liquidität / POI)
+    features: dict = field(default_factory=dict)  # Merkmale fürs Lernen (welche Setups funktionieren?)
 
 
 def _in_killzone(ts: pd.Timestamp, zones) -> bool:
@@ -210,13 +211,17 @@ def _setup(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
             if (entry < mid) if bull else (entry > mid):
                 score += 10
                 reasons.append(f"Entry im {'Discount' if bull else 'Premium'} der HTF-Range")
-        if _in_killzone(df["time"].iloc[sw.idx], s_cfg["killzones_utc"]):
+        kz_a = _in_killzone(df["time"].iloc[sw.idx], s_cfg["killzones_utc"])
+        if kz_a:
             score += 5
             reasons.append("Sweep in einer Killzone (London/NY)")
 
         min_score = s_cfg.get("counter_min_score", 65) if counter else s_cfg["min_score"]
-        if score < min_score:
+        if score < min_score - s_cfg.get("_slack", 0):
             continue
+        feats = {"modell": "Sweep", "tf": tf_names[0], "trend": "gegen" if counter else "mit", "struktur": kind,
+                 "zone": "FVG" if gaps else "OB", "price_action": bool(pa), "equal_level": bool(eq),
+                 "killzone": bool(kz_a), "symbol": symbol, "richtung": "LONG" if bull else "SHORT"}
 
         sweep_time = df["time"].iloc[sw.idx]
         return Signal(
@@ -225,7 +230,7 @@ def _setup(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
             entry=entry, sl=sl, tp1=tp1, tp2=tp2, tp3=tp3, tp_src=[x[1] for x in tps], rr=round(rr, 2), score=min(score, 100),
             htf_bias=htf_struct.trend, ltf=tf_names[0], htf=tf_names[1],
             trend_mode="GEGEN TREND" if counter else "MIT TREND", structure=kind,
-            reasons=reasons, sweep_time=sweep_time,
+            reasons=reasons, sweep_time=sweep_time, features=feats,
             key=f"{symbol}|{direction}|{sweep_time.isoformat()}",
         )
     return None
@@ -366,8 +371,12 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
         score = 20 + (20 if aligned else 0) + {"MSS": 15, "CHoCH": 12, "BOS": 10, "Displacement": 6}[kind] \
             + (12 if imp_atr >= 1.5 * imp_min else 6) + (10 if disc else 0) + (10 if htf_poi else 0) \
             + (8 if swept else 0) + (5 if kz else 0)
-        if score < (s_cfg.get("counter_min_score", 55) if counter else s_cfg["min_score"]):
+        if score < (s_cfg.get("counter_min_score", 55) if counter else s_cfg["min_score"]) - s_cfg.get("_slack", 0):
             continue
+        feats = {"modell": "Retracement", "tf": tf_names[0], "trend": "gegen" if counter else "mit", "struktur": kind,
+                 "zone": "FVG" if zk == "FVG" else "OB", "sweep": bool(swept), "htf_fvg": bool(htf_poi),
+                 "killzone": bool(kz), "discount": bool(disc), "starker_impuls": bool(imp_atr >= 1.5 * imp_min),
+                 "symbol": symbol, "richtung": "LONG" if bull else "SHORT"}
 
         reasons = [f"HTF-Bias ({tf_names[1]}) {word}" if aligned
                    else f"⚠️ Gegen den HTF-Bias ({tf_names[1]} {'bärisch' if bull else 'bullisch'})",
@@ -394,18 +403,25 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
             entry=entry, sl=sl, tp1=tp1, tp2=tp2, tp3=tp3, tp_src=[x[1] for x in tps], rr=round(abs(tp1 - entry) / risk, 2), score=min(score, 100),
             htf_bias=htf_struct.trend, ltf=tf_names[0], htf=tf_names[1],
             trend_mode="GEGEN TREND" if counter else "MIT TREND", structure=kind, model=f"Retracement ({'FVG' if zk == 'FVG' else 'OB'})",
-            reasons=reasons, sweep_time=t0, key=f"{symbol}|{direction}|R|{t0.isoformat()}",
+            reasons=reasons, sweep_time=t0, features=feats, key=f"{symbol}|{direction}|R|{t0.isoformat()}",
         )
     return None
 
 
-def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, tf: dict | None = None) -> list[Signal]:
-    """tf = ein Eintrag aus cfg["timeframes"] (ltf, htf, optional min_score / counter_min_score / only_limit)."""
+def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, tf: dict | None = None,
+            learn: dict | None = None) -> list[Signal]:
+    """tf = ein Eintrag aus cfg["timeframes"] (ltf, htf, optional min_score / counter_min_score / only_limit).
+    learn = Lern-Modell aus learner.build(): passt Scores anhand der bisherigen Trade-Ergebnisse an."""
+    import learner
     tf = tf or {"ltf": cfg["ltf"], "htf": cfg["htf"]}
     s_cfg = dict(cfg["strategy"])
     for k in ("min_score", "counter_min_score"):
         if k in tf:
             s_cfg[k] = tf[k]
+    active = bool(learn and learn.get("active"))
+    if active:
+        s_cfg["_slack"] = learn["max_adjust"]  # Setups knapp unter der Schwelle können durch Lernen aufrücken
+        s_cfg["retrace_fvg_min_conf"] = s_cfg.get("retrace_fvg_min_conf", 3) + learn.get("fvg_conf_delta", 0)
     cfg = {**cfg, "strategy": s_cfg}
     htf_struct = smc.market_structure(htf_df, s_cfg["htf_swing_length"])
     htf_fvgs = smc.find_fvgs(htf_df)
@@ -416,8 +432,18 @@ def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, 
         if s_cfg.get("retrace_model", True):
             cands.append(_setup_retrace(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands = [x for x in cands if x and not (tf.get("only_limit") and x.status != "LIMIT")]
-        if cands:  # pro Richtung nur das stärkste Setup senden
-            best = max(cands, key=lambda x: x.score)
+        final = []
+        for x in cands:
+            need = s_cfg.get("counter_min_score", 55) if x.trend_mode == "GEGEN TREND" else s_cfg["min_score"]
+            if active:
+                adj, why = learner.adjust(x.features, learn)
+                x.score = max(0, min(100, x.score + adj))
+                if adj:
+                    x.reasons.append(f"🧠 Lern-Anpassung {adj:+d}: {why}")
+            if x.score >= need:
+                final.append(x)
+        if final:  # pro Richtung nur das stärkste Setup senden
+            best = max(final, key=lambda x: x.score)
             best.key = f"{names[0]}|{best.key}"
             out.append(best)
     return out

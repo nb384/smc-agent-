@@ -18,6 +18,7 @@ from data import fetch_with_fallback
 from notifier import Notifier
 from strategy import analyze
 import tracker
+import learner
 
 BASE = Path(__file__).parent
 STATE_FILE = BASE / "state.json"
@@ -47,6 +48,9 @@ def scan(cfg: dict, notifier: Notifier, state: dict) -> int:
     sent = 0
     failed = []
     tfs = cfg.get("timeframes") or [{"ltf": cfg["ltf"], "htf": cfg["htf"]}]
+    learn = learner.build(state, cfg)
+    if learn["active"]:
+        print(f"🧠 Lernen aktiv: {learn['n']} Trades, {len(learn['deltas'])} Merkmale angepasst")
     for sym in cfg["symbols"]:
         cache = {}
         for tf in tfs:
@@ -58,7 +62,7 @@ def scan(cfg: dict, notifier: Notifier, state: dict) -> int:
                 print(f"[{sym} {tf['ltf']}] Daten-Fehler: {e}")
                 failed.append(f"{sym} {tf['ltf']}: {str(e)[:150]}")
                 continue
-            for sig in analyze(sym, cache[tf["ltf"]], cache[tf["htf"]], cfg, tf):
+            for sig in analyze(sym, cache[tf["ltf"]], cache[tf["htf"]], cfg, tf, learn):
                 if sig.key in state["sent"]:
                     continue
                 msg_id = notifier.send(sig)
@@ -70,6 +74,12 @@ def scan(cfg: dict, notifier: Notifier, state: dict) -> int:
             tracker.update(state, sym, cache, fetch_with_fallback, cfg, notifier)
         except Exception as e:
             print(f"[{sym}] Tracking-Fehler: {e}")
+    # Lern-Bericht alle x abgeschlossenen Trades
+    every = cfg.get("learning", {}).get("report_every", 10)
+    n_closed = state.get("closed_total", 0)
+    if every and n_closed >= state.get("last_report_n", 0) + every:
+        notifier.send_text(learner.report(state, cfg))
+        state["last_report_n"] = n_closed
     if failed:
         _alert_data_error(notifier, state, failed)
     save_state(state)
@@ -90,6 +100,7 @@ def main():
     ap = argparse.ArgumentParser(description="SMC Krypto Trading Agent")
     ap.add_argument("--once", action="store_true", help="einmal scannen und beenden")
     ap.add_argument("--test", action="store_true", help="Telegram-Testnachricht senden")
+    ap.add_argument("--report", action="store_true", help="Lern-Bericht an Telegram senden")
     ap.add_argument("--config", default=str(BASE / "config.yaml"))
     args = ap.parse_args()
 

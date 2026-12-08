@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
+import learner
 from notifier import _fmt
 
 _TF_MIN = {"1m": 1, "3m": 3, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "2h": 120, "4h": 240, "1d": 1440}
@@ -30,7 +31,7 @@ def register(state: dict, sig, last_close: float, msg_id, cfg: dict):
         "stage": "active" if touched else "wait",
         # war der Kurs beim Signal schon nah an der Zone, ist das Signal selbst die Vorwarnung
         "near_sent": bool(touched or abs(last_close - sig.entry) <= near_dist),
-        "hits": 0, "be": False, "msg_id": msg_id,
+        "hits": 0, "be": False, "msg_id": msg_id, "features": getattr(sig, "features", {}),
         "created": datetime.now(timezone.utc).isoformat(),
         "last_ts": None,
     }
@@ -70,7 +71,7 @@ def update(state: dict, symbol: str, cache: dict, fetch, cfg: dict, notifier):
         start = pd.Timestamp(p["last_ts"]) if p["last_ts"] else created - timedelta(minutes=_TF_MIN.get(tf, 1))
         bars = df[df["time"] > start]
         long, e, risk = p["long"], p["entry"], abs(p["entry"] - p["sl"])
-        msgs, done = [], False
+        msgs, done, outcome = [], False, None
 
         for _, b in bars.iterrows():
             hi, lo = (b["high"], b["low"]) if long else (-b["low"], -b["high"])  # gespiegelt: Long-Sicht
@@ -93,7 +94,7 @@ def update(state: dict, symbol: str, cache: dict, fetch, cfg: dict, notifier):
                     msgs.append(f"🎯 {_head(p)}: <b>Entry erreicht</b> @ {_fmt(e)} · SL {_fmt(p['sl'])}")
                     if lo <= S:  # gleiche Kerze bis zum SL durchgerauscht
                         msgs.append(f"❌ {_head(p)}: <b>SL erreicht</b> @ {_fmt(p['sl'])} (−1 R)")
-                        done = True
+                        done, outcome = True, "loss"
                         break
                     continue
 
@@ -102,9 +103,11 @@ def update(state: dict, symbol: str, cache: dict, fetch, cfg: dict, notifier):
                 if lo <= stop:
                     if p["be"]:
                         msgs.append(f"⚖️ {_head(p)}: Rest bei <b>Break-even</b> (Entry {_fmt(e)}) geschlossen. "
-                                    f"Bis dahin {p['hits']} TP(s) erreicht.")
+                                    f"Bis dahin {p['hits']} TP(s) erreicht · Ergebnis {learner.realized_r(p):+.1f} R")
+                        outcome = "win"
                     else:
                         msgs.append(f"❌ {_head(p)}: <b>SL erreicht</b> @ {_fmt(p['sl'])} (−1 R)")
+                        outcome = "loss"
                     done = True
                     break
                 while p["hits"] < len(T) and hi >= T[p["hits"]]:
@@ -120,7 +123,7 @@ def update(state: dict, symbol: str, cache: dict, fetch, cfg: dict, notifier):
                         txt += "\n💡 SL auf Entry ziehen (Break-even)."
                     msgs.append(txt)
                 if p["hits"] == len(T):
-                    done = True
+                    done, outcome = True, "win"
                     break
 
         if len(bars):
@@ -133,4 +136,6 @@ def update(state: dict, symbol: str, cache: dict, fetch, cfg: dict, notifier):
         for m in msgs:
             notifier.send_text(m, reply_to=p.get("msg_id"))
         if done:
+            if outcome:
+                learner.record(state, p, outcome, learner.realized_r(p) if outcome == "win" else -1.0, cfg)
             open_.pop(key, None)
