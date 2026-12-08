@@ -106,7 +106,8 @@
     "1m|BTCUSDT|bear|R|2026-12-08T15:55:00+00:00": "2026-12-08T16:28:35.715152+00:00",
     "5m|XRPUSDT|bear|R|2026-12-08T14:30:00+00:00": "2026-12-08T16:28:40.714302+00:00",
     "15m|BTCUSDT|bear|R|2026-12-08T13:45:00+00:00": "2026-12-08T17:32:03.488558+00:00",
-    "15m|XRPUSDT|bear|R|2026-12-08T13:45:00+00:00": "2026-12-08T17:32:07.825402+00:00"
+    "15m|XRPUSDT|bear|R|2026-12-08T13:45:00+00:00": "2026-12-08T17:32:07.825402+00:00",
+    "1m|XRPUSDT|bull|R|2026-12-08T18:01:00+00:00": "2026-12-08T18:25:52.242783+00:00"
   },
   "open": {
     "15m|BTCUSDT|bear|2026-12-08T12:15:00+00:00": {
@@ -120,7 +121,7 @@
         44849.57,
         44594.43
       ],
-      "stage": "wait",
+      "stage": "active",
       "near_sent": true,
       "hits": 0,
       "be": false,
@@ -139,7 +140,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T15:14:53.695400+00:00",
-      "last_ts": "2026-12-08T17:31:00+00:00"
+      "last_ts": "2026-12-08T18:24:00+00:00"
     },
     "15m|XRPUSDT|bear|2026-12-08T11:00:00+00:00": {
       "symbol": "XRPUSDT",
@@ -152,7 +153,7 @@
         0.7719,
         0.769
       ],
-      "stage": "wait",
+      "stage": "active",
       "near_sent": true,
       "hits": 0,
       "be": false,
@@ -171,75 +172,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T15:15:01.383457+00:00",
-      "last_ts": "2026-12-08T17:31:00+00:00"
-    },
-    "5m|BTCUSDT|bear|R|2026-12-08T14:30:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": false,
-      "ltf": "5m",
-      "entry": 47035.695,
-      "sl": 47749.09728929893,
-      "tps": [
-        45552.11,
-        44983.76,
-        44922.68
-      ],
-      "stage": "wait",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 224,
-      "features": {
-        "modell": "Retracement",
-        "tf": "5m",
-        "trend": "mit",
-        "struktur": "BOS",
-        "zone": "FVG",
-        "sweep": false,
-        "htf_fvg": true,
-        "killzone": true,
-        "discount": true,
-        "starker_impuls": true,
-        "sd_zone": "1h",
-        "symbol": "BTCUSDT",
-        "richtung": "SHORT"
-      },
-      "created": "2026-12-08T16:28:34.526885+00:00",
-      "last_ts": "2026-12-08T17:31:00+00:00"
-    },
-    "5m|XRPUSDT|bear|R|2026-12-08T14:30:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": false,
-      "ltf": "5m",
-      "entry": 0.7950999999999999,
-      "sl": 0.8038149075742181,
-      "tps": [
-        0.7719,
-        0.7636,
-        0.7621
-      ],
-      "stage": "wait",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 229,
-      "features": {
-        "modell": "Retracement",
-        "tf": "5m",
-        "trend": "mit",
-        "struktur": "CHoCH",
-        "zone": "FVG",
-        "sweep": true,
-        "htf_fvg": false,
-        "killzone": true,
-        "discount": true,
-        "starker_impuls": true,
-        "sd_zone": "1h",
-        "symbol": "XRPUSDT",
-        "richtung": "SHORT"
-      },
-      "created": "2026-12-08T16:28:40.714451+00:00",
-      "last_ts": "2026-12-08T17:31:00+00:00"
+      "last_ts": "2026-12-08T18:24:00+00:00"
     },
     "15m|BTCUSDT|bear|R|2026-12-08T13:45:00+00:00": {
       "symbol": "BTCUSDT",
@@ -252,7 +185,7 @@
         44849.57,
         44594.43
       ],
-      "stage": "wait",
+      "stage": "active",
       "near_sent": true,
       "hits": 0,
       "be": false,
@@ -273,7 +206,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T17:32:03.488733+00:00",
-      "last_ts": null
+      "last_ts": "2026-12-08T18:24:00+00:00"
     },
     "15m|XRPUSDT|bear|R|2026-12-08T13:45:00+00:00": {
       "symbol": "XRPUSDT",
@@ -286,7 +219,7 @@
         0.7719,
         0.769
       ],
-      "stage": "wait",
+      "stage": "active",
       "near_sent": true,
       "hits": 0,
       "be": false,
@@ -307,10 +240,44 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T17:32:07.825587+00:00",
+      "last_ts": "2026-12-08T18:24:00+00:00"
+    },
+    "1m|XRPUSDT|bull|R|2026-12-08T18:01:00+00:00": {
+      "symbol": "XRPUSDT",
+      "long": true,
+      "ltf": "1m",
+      "entry": 0.79635,
+      "sl": 0.7945120245905504,
+      "tps": [
+        0.8056,
+        0.806,
+        0.8063
+      ],
+      "stage": "wait",
+      "near_sent": false,
+      "hits": 0,
+      "be": false,
+      "msg_id": 240,
+      "features": {
+        "modell": "Retracement",
+        "tf": "1m",
+        "trend": "gegen",
+        "struktur": "BOS",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "15m",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "created": "2026-12-08T18:25:52.242958+00:00",
       "last_ts": null
     }
   },
-  "closed_total": 28,
+  "closed_total": 30,
   "history": [
     {
       "f": {},
@@ -831,6 +798,46 @@
       "outcome": "loss",
       "r": -1.0,
       "closed": "2026-12-08T17:32:06.216566+00:00"
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "zone": "FVG",
+        "sweep": false,
+        "htf_fvg": true,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "1h",
+        "symbol": "BTCUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-12-08T18:25:47.538415+00:00"
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "1h",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-12-08T18:25:53.367675+00:00"
     }
   ],
   "last_report_n": 26
