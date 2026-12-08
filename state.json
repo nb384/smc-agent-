@@ -79,45 +79,7 @@
       "be": false,
       "msg_id": 70,
       "created": "2026-12-07T17:47:29.198578+00:00",
-      "last_ts": "2026-12-07T23:31:00+00:00"
-    },
-    "5m|BTCUSDT|bull|R|2026-12-07T18:00:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": true,
-      "ltf": "5m",
-      "entry": 47414.59,
-      "sl": 47273.21507142857,
-      "tps": [
-        48266.67,
-        48381.57,
-        48468.28
-      ],
-      "stage": "active",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 73,
-      "created": "2026-12-07T18:48:05.622005+00:00",
-      "last_ts": "2026-12-07T23:31:00+00:00"
-    },
-    "1m|BTCUSDT|bull|R|2026-12-07T18:00:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": true,
-      "ltf": "1m",
-      "entry": 47414.59,
-      "sl": 47296.000928571426,
-      "tps": [
-        48266.67,
-        48281.48,
-        48468.28
-      ],
-      "stage": "active",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 74,
-      "created": "2026-12-07T18:48:06.752674+00:00",
-      "last_ts": "2026-12-07T23:31:00+00:00"
+      "last_ts": "2026-12-08T00:26:00+00:00"
     },
     "5m|XRPUSDT|bull|R|2026-12-07T17:30:00+00:00": {
       "symbol": "XRPUSDT",
@@ -136,45 +98,7 @@
       "be": false,
       "msg_id": 76,
       "created": "2026-12-07T18:48:10.552828+00:00",
-      "last_ts": "2026-12-07T23:31:00+00:00"
-    },
-    "5m|XRPUSDT|bull|R|2026-12-07T20:15:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": true,
-      "ltf": "5m",
-      "entry": 0.7879,
-      "sl": 0.7855938117631672,
-      "tps": [
-        0.7957,
-        0.7971,
-        0.798
-      ],
-      "stage": "active",
-      "near_sent": true,
-      "hits": 1,
-      "be": true,
-      "msg_id": 84,
-      "created": "2026-12-07T21:24:47.856601+00:00",
-      "last_ts": "2026-12-07T23:31:00+00:00"
-    },
-    "5m|XRPUSDT|bull|R|2026-12-07T22:20:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": true,
-      "ltf": "5m",
-      "entry": 0.7897,
-      "sl": 0.7872359975988648,
-      "tps": [
-        0.7958,
-        0.7971,
-        0.798
-      ],
-      "stage": "wait",
-      "near_sent": false,
-      "hits": 0,
-      "be": false,
-      "msg_id": 92,
-      "created": "2026-12-07T23:32:08.121137+00:00",
-      "last_ts": null
+      "last_ts": "2026-12-08T00:26:00+00:00"
     }
   }
 }
