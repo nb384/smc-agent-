@@ -142,7 +142,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T15:14:53.695400+00:00",
-      "last_ts": "2026-12-08T19:32:00+00:00"
+      "last_ts": "2026-12-08T20:28:00+00:00"
     },
     "15m|XRPUSDT|bear|2026-12-08T11:00:00+00:00": {
       "symbol": "XRPUSDT",
@@ -174,41 +174,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T15:15:01.383457+00:00",
-      "last_ts": "2026-12-08T19:32:00+00:00"
-    },
-    "15m|BTCUSDT|bear|R|2026-12-08T13:45:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": false,
-      "ltf": "15m",
-      "entry": 47027.785,
-      "sl": 47817.594152143145,
-      "tps": [
-        45306.0,
-        44849.57,
-        44594.43
-      ],
-      "stage": "active",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 231,
-      "features": {
-        "modell": "Retracement",
-        "tf": "15m",
-        "trend": "mit",
-        "struktur": "BOS",
-        "zone": "FVG",
-        "sweep": true,
-        "htf_fvg": false,
-        "killzone": true,
-        "discount": true,
-        "starker_impuls": true,
-        "sd_zone": "keine",
-        "symbol": "BTCUSDT",
-        "richtung": "SHORT"
-      },
-      "created": "2026-12-08T17:32:03.488733+00:00",
-      "last_ts": "2026-12-08T19:32:00+00:00"
+      "last_ts": "2026-12-08T20:28:00+00:00"
     },
     "15m|XRPUSDT|bear|R|2026-12-08T13:45:00+00:00": {
       "symbol": "XRPUSDT",
@@ -242,41 +208,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T17:32:07.825587+00:00",
-      "last_ts": "2026-12-08T19:32:00+00:00"
-    },
-    "1m|BTCUSDT|bear|R|2026-12-08T19:16:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": false,
-      "ltf": "1m",
-      "entry": 47636.645000000004,
-      "sl": 47810.270309522835,
-      "tps": [
-        47258.3,
-        47199.15,
-        47151.04
-      ],
-      "stage": "wait",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 245,
-      "features": {
-        "modell": "Retracement",
-        "tf": "1m",
-        "trend": "mit",
-        "struktur": "CHoCH",
-        "zone": "FVG",
-        "sweep": true,
-        "htf_fvg": false,
-        "killzone": false,
-        "discount": true,
-        "starker_impuls": true,
-        "sd_zone": "keine",
-        "symbol": "BTCUSDT",
-        "richtung": "SHORT"
-      },
-      "created": "2026-12-08T19:33:57.790296+00:00",
-      "last_ts": null
+      "last_ts": "2026-12-08T20:28:00+00:00"
     },
     "5m|XRPUSDT|bear|2026-12-08T18:05:00+00:00": {
       "symbol": "XRPUSDT",
@@ -290,7 +222,7 @@
         0.7899
       ],
       "stage": "wait",
-      "near_sent": false,
+      "near_sent": true,
       "hits": 0,
       "be": false,
       "msg_id": 246,
@@ -308,10 +240,10 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T19:34:00.560134+00:00",
-      "last_ts": null
+      "last_ts": "2026-12-08T20:28:00+00:00"
     }
   },
-  "closed_total": 31,
+  "closed_total": 33,
   "history": [
     {
       "f": {},
@@ -892,6 +824,46 @@
       "outcome": "loss",
       "r": -1.0,
       "closed": "2026-12-08T19:34:03.644679+00:00"
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-12-08T20:29:40.029903+00:00"
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-12-08T20:29:40.928184+00:00"
     }
   ],
   "last_report_n": 26
