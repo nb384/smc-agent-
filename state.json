@@ -68,7 +68,8 @@
     "5m|XRPUSDT|bear|R|2026-12-07T23:30:00+00:00": "2026-12-08T01:53:38.707113+00:00",
     "5m|BTCUSDT|bull|R|2026-12-08T01:35:00+00:00": "2026-12-08T02:51:30.291794+00:00",
     "1m|XRPUSDT|bear|R|2026-12-08T02:30:00+00:00": "2026-12-08T02:51:37.128874+00:00",
-    "5m|BTCUSDT|bear|R|2026-12-08T02:30:00+00:00": "2026-12-08T03:50:52.055325+00:00"
+    "5m|BTCUSDT|bear|R|2026-12-08T02:30:00+00:00": "2026-12-08T03:50:52.055325+00:00",
+    "5m|BTCUSDT|bull|R|2026-12-08T03:05:00+00:00": "2026-12-08T04:53:12.158228+00:00"
   },
   "open": {
     "15m|XRPUSDT|bear|R|2026-12-07T15:30:00+00:00": {
@@ -88,7 +89,7 @@
       "be": false,
       "msg_id": 70,
       "created": "2026-12-07T17:47:29.198578+00:00",
-      "last_ts": "2026-12-08T03:49:00+00:00"
+      "last_ts": "2026-12-08T04:52:00+00:00"
     },
     "5m|XRPUSDT|bear|R|2026-12-07T23:30:00+00:00": {
       "symbol": "XRPUSDT",
@@ -121,7 +122,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T01:53:38.707321+00:00",
-      "last_ts": "2026-12-08T03:49:00+00:00"
+      "last_ts": "2026-12-08T04:52:00+00:00"
     },
     "5m|BTCUSDT|bear|R|2026-12-08T02:30:00+00:00": {
       "symbol": "BTCUSDT",
@@ -134,7 +135,7 @@
         46379.22,
         46066.66
       ],
-      "stage": "wait",
+      "stage": "active",
       "near_sent": true,
       "hits": 0,
       "be": false,
@@ -154,6 +155,40 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T03:50:52.055489+00:00",
+      "last_ts": "2026-12-08T04:52:00+00:00"
+    },
+    "5m|BTCUSDT|bull|R|2026-12-08T03:05:00+00:00": {
+      "symbol": "BTCUSDT",
+      "long": true,
+      "ltf": "5m",
+      "entry": 46796.57,
+      "sl": 46522.00589585807,
+      "tps": [
+        47490.63,
+        47509.53,
+        47593.58
+      ],
+      "stage": "wait",
+      "near_sent": false,
+      "hits": 0,
+      "be": false,
+      "msg_id": 125,
+      "features": {
+        "modell": "Retracement",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "created": "2026-12-08T04:53:12.158381+00:00",
       "last_ts": null
     }
   },
