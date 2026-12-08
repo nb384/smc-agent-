@@ -142,7 +142,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T15:14:53.695400+00:00",
-      "last_ts": "2026-12-08T20:28:00+00:00"
+      "last_ts": "2026-12-08T21:25:00+00:00"
     },
     "15m|XRPUSDT|bear|2026-12-08T11:00:00+00:00": {
       "symbol": "XRPUSDT",
@@ -174,7 +174,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T15:15:01.383457+00:00",
-      "last_ts": "2026-12-08T20:28:00+00:00"
+      "last_ts": "2026-12-08T21:25:00+00:00"
     },
     "15m|XRPUSDT|bear|R|2026-12-08T13:45:00+00:00": {
       "symbol": "XRPUSDT",
@@ -208,39 +208,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-08T17:32:07.825587+00:00",
-      "last_ts": "2026-12-08T20:28:00+00:00"
-    },
-    "5m|XRPUSDT|bear|2026-12-08T18:05:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": false,
-      "ltf": "5m",
-      "entry": 0.80125,
-      "sl": 0.8061048018276424,
-      "tps": [
-        0.7912,
-        0.7902,
-        0.7899
-      ],
-      "stage": "wait",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 246,
-      "features": {
-        "modell": "Sweep",
-        "tf": "5m",
-        "trend": "mit",
-        "struktur": "CHoCH",
-        "zone": "OB",
-        "price_action": false,
-        "equal_level": true,
-        "killzone": false,
-        "sd_zone": "keine",
-        "symbol": "XRPUSDT",
-        "richtung": "SHORT"
-      },
-      "created": "2026-12-08T19:34:00.560134+00:00",
-      "last_ts": "2026-12-08T20:28:00+00:00"
+      "last_ts": "2026-12-08T21:25:00+00:00"
     }
   },
   "closed_total": 33,
