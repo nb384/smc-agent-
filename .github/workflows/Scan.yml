@@ -43,3 +43,4 @@ jobs:
           elif [ "$MODE" = "report" ]; then python agent.py --report
           elif [ "$MODE" = "daily" ]; then python agent.py --daily
           elif [ "$MODE" = "loop" ]; then python agent.py --duration 55 --git
+          else python agent.py --once --git; fi
