@@ -81,7 +81,7 @@ def _sd_hit(cfg, df, direction, top, bot, since_idx):
     return None
 
 
-def _targets(df, struct, htf_struct, htf_fvgs, cfg, bull, entry, risk, leg_ext, tf_htf):
+def _targets(df, struct, htf_struct, htf_fvgs, cfg, bull, entry, risk, leg_ext, tf_htf, extra=None):
     """Bis zu 3 Ziele, nur in noch nicht abgeholter Richtung (jenseits des Impuls-Extrems).
     Kandidaten: Liquidität (Swing-Hochs/-Tiefs, EQH/EQL, HTF-Swings) und gegenläufige POIs
     (unmitigierte FVGs auf Chart- und HTF, ungebrochene Order Blocks) – POIs an ihrer nahen Kante.
@@ -120,6 +120,7 @@ def _targets(df, struct, htf_struct, htf_fvgs, cfg, bull, entry, risk, leg_ext, 
         ob = smc.order_block_for(df, b, b.swing_idx)
         if ob and not any((c[k] > ob.top) if bull else (c[k] < ob.bottom) for k in range(b.idx + 1, last + 1)):
             cands.append((ob.bottom if bull else ob.top, f"{'Bear' if bull else 'Bull'}-OB (POI)"))
+    cands += extra or []
     cands = sorted((x for x in cands if (x[0] >= leg_ext if bull else x[0] <= leg_ext)),
                    key=lambda x: x[0], reverse=not bull)
     out = []
@@ -393,6 +394,9 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
                     and any((c[k] > s.price) if bull else (c[k] < s.price) for k in range(org, min(org + 3, last + 1)))
                     for s in prior)
         kz = _in_killzone(df["time"].iloc[org], s_cfg["killzones_utc"])
+        ote_lo, ote_hi = s_cfg.get("ote_zone", [0.62, 0.79])
+        retr = abs(leg_ext - entry) / max(abs(leg_ext - org_px), 1e-12)
+        in_ote = ote_lo <= retr <= ote_hi
         sd_b = _sd_hit(cfg, df, direction, max(ztop, top), min(zbot, bot), org)
 
         if s_cfg.get("retrace_require_poi", False) and not (htf_poi or swept):
@@ -403,13 +407,14 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
 
         score = 20 + (20 if aligned else 0) + {"MSS": 15, "CHoCH": 12, "BOS": 10, "Displacement": 6}[kind] \
             + (12 if imp_atr >= 1.5 * imp_min else 6) + (10 if disc else 0) + (10 if htf_poi else 0) \
-            + (8 if swept else 0) + (5 if kz else 0) + ((10 if sd_b == tf_names[1] else 7) if sd_b else 0)
+            + (8 if swept else 0) + (5 if kz else 0) + ((10 if sd_b == tf_names[1] else 7) if sd_b else 0) \
+            + (5 if in_ote else 0)
         if score < (s_cfg.get("counter_min_score", 55) if counter else s_cfg["min_score"]) - s_cfg.get("_slack", 0):
             continue
         feats = {"modell": "Retracement", "tf": tf_names[0], "trend": "gegen" if counter else "mit", "struktur": kind,
                  "zone": "FVG" if zk == "FVG" else "OB", "sweep": bool(swept), "htf_fvg": bool(htf_poi),
                  "killzone": bool(kz), "discount": bool(disc), "starker_impuls": bool(imp_atr >= 1.5 * imp_min),
-                 "sd_zone": sd_b or "keine",
+                 "sd_zone": sd_b or "keine", "ote": bool(in_ote),
                  "symbol": symbol, "richtung": "LONG" if bull else "SHORT"}
 
         reasons = [f"HTF-Bias ({tf_names[1]}) {word}" if aligned
@@ -427,6 +432,8 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
             reasons.append(f"Zone liegt in einem {tf_names[1]}-FVG")
         if sd_b:
             reasons.append(f"Zone liegt in frischer {'Demand' if bull else 'Supply'}-Zone ({sd_b})")
+        if in_ote:
+            reasons.append(f"Entry liegt in der OTE-Zone ({retr * 100:.0f} % Retracement)")
         if disc:
             reasons.append(f"Zone im {'Discount' if bull else 'Premium'} des Impulses")
         if kz:
@@ -440,6 +447,132 @@ def _setup_retrace(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
             htf_bias=htf_struct.trend, ltf=tf_names[0], htf=tf_names[1],
             trend_mode="GEGEN TREND" if counter else "MIT TREND", structure=kind, model=f"Retracement ({'FVG' if zk == 'FVG' else 'OB'})",
             reasons=reasons, sweep_time=t0, features=feats, key=f"{symbol}|{direction}|R|{t0.isoformat()}",
+        )
+    return None
+
+
+def _setup_ote(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
+    """Modell C – OTE (Optimal Trade Entry, ICT): Impuls vom Swing-Tief mit Strukturbruch,
+    dann Rücklauf in die Fibonacci-Zone 62–79 % (Sweet Spot 70,5 %). SL hinter dem Ursprung (100 %),
+    Ziele: Liquidität/POIs und die Fib-Extensions −27 % / −62 %."""
+    s_cfg = cfg["strategy"]
+    if not s_cfg.get("ote_model", True):
+        return None
+    bull = direction == "bull"
+    word = "bullisch" if bull else "bärisch"
+    last = len(df) - 1
+    a = smc.atr(df).values
+    o, h, l, c = (df[k].values for k in ("open", "high", "low", "close"))
+    allow_counter = s_cfg.get("counter_trend", True)
+    aligned = htf_struct.trend == direction
+    if not aligned and not allow_counter:
+        return None
+    lo_f, hi_f = s_cfg.get("ote_zone", [0.62, 0.79])
+    ent_f = s_cfg.get("ote_entry", 0.705)
+    min_imp = s_cfg.get("ote_min_impulse_atr", 2.0)
+    fav = (lambda k: h[k]) if bull else (lambda k: -l[k])
+    adv = (lambda k: l[k]) if bull else (lambda k: -h[k])
+
+    struct = smc.market_structure(df, s_cfg["swing_length"])
+    fvgs = [g for g in smc.find_fvgs(df) if g.direction == direction]
+    breaks = [b for b in struct.breaks if b.direction == direction]
+    origins = [x for x in struct.swings if x.kind == ("low" if bull else "high") and x.idx >= last - s_cfg["lookback"]]
+    prior = [x for x in struct.swings if x.kind == ("low" if bull else "high")]
+
+    for sw in reversed(origins):
+        org = sw.idx
+        L = l[org] if bull else h[org]
+        brk = next((b for b in breaks if b.idx > org), None)
+        if brk is None:
+            continue  # OTE nur nach Strukturbruch
+        peak, touch, dead = org, None, False
+        for k in range(org + 1, last + 1):
+            if (c[k] < L) if bull else (c[k] > L):
+                dead = True
+                break
+            if fav(k) > fav(peak):
+                peak = k
+                continue
+            if k <= brk.idx:
+                continue
+            H = h[peak] if bull else l[peak]
+            ent = H - ent_f * (H - L)
+            if (l[k] <= ent) if bull else (h[k] >= ent):
+                touch = k
+                break
+        if dead or peak < brk.idx:
+            continue
+        H = h[peak] if bull else l[peak]
+        rng = abs(H - L)
+        if rng < min_imp * a[org]:
+            continue
+        if touch is None and last - peak < 2:
+            continue  # Hoch noch nicht bestätigt
+        sgn = 1 if bull else -1
+        entry = H - sgn * ent_f * rng
+        z_top, z_bot = (H - lo_f * rng, H - hi_f * rng) if bull else (H + hi_f * rng, H + lo_f * rng)
+        buf = s_cfg["sl_buffer_atr"] * a[org]
+        sl = L - buf if bull else L + buf
+        risk = abs(entry - sl)
+        if touch is not None and any((l[k] <= sl) if bull else (h[k] >= sl) for k in range(touch, last + 1)):
+            continue  # SL schon getroffen
+        ext = [(H + sgn * 0.27 * rng, "Fib −0.27"), (H + sgn * 0.62 * rng, "Fib −0.62")]
+        tps = _targets(df, struct, htf_struct, htf_fvgs, cfg, bull, entry, risk, H, tf_names[1], extra=ext)
+        if not tps:
+            continue
+        tp1 = tps[0][0]
+        if touch is not None and (max(h[touch:]) >= tp1 if bull else min(l[touch:]) <= tp1):
+            continue
+
+        kind = brk.kind
+        if kind == "CHoCH" and smc.has_displacement(df, org, brk.idx, direction, s_cfg.get("displacement_atr", 1.3)):
+            kind = "MSS"
+        fvg_in = any(org <= g.idx <= peak and g.bottom <= z_top and g.top >= z_bot for g in fvgs)
+        htf_poi = any(g.mitigated_at is None and g.direction == direction and g.bottom <= z_top and g.top >= z_bot
+                      for g in htf_fvgs)
+        swept = any(org - 50 <= x.idx < org and adv(org) < (x.price if bull else -x.price)
+                    and any((c[k] > x.price) if bull else (c[k] < x.price) for k in range(org, min(org + 3, last + 1)))
+                    for x in prior)
+        kz = _in_killzone(df["time"].iloc[org], s_cfg["killzones_utc"])
+        sd_c = _sd_hit(cfg, df, direction, z_top, z_bot, org)
+        counter = not aligned
+        if counter and not (swept or htf_poi):
+            continue
+        score = 20 + (20 if aligned else 0) + {"MSS": 15, "CHoCH": 12, "BOS": 10}[kind] + (10 if fvg_in else 0) \
+            + (10 if htf_poi else 0) + (8 if swept else 0) + (5 if kz else 0) \
+            + ((10 if sd_c == tf_names[1] else 7) if sd_c else 0)
+        if score < (s_cfg.get("counter_min_score", 55) if counter else s_cfg["min_score"]) - s_cfg.get("_slack", 0):
+            continue
+
+        reasons = [f"HTF-Bias ({tf_names[1]}) {word}" if aligned
+                   else f"⚠️ Gegen den HTF-Bias ({tf_names[1]} {'bärisch' if bull else 'bullisch'})",
+                   f"Impuls {rng / a[org]:.1f}× ATR mit {kind} @ {brk.level:.6g}",
+                   f"OTE-Zone {min(z_top, z_bot):.6g} – {max(z_top, z_bot):.6g} ({lo_f * 100:.0f}–{hi_f * 100:.0f} %), "
+                   f"Entry am Sweet Spot {ent_f * 100:.1f} %",
+                   f"SL hinter dem Ursprung (100 %) {L:.6g}"]
+        if fvg_in:
+            reasons.append("FVG liegt in der OTE-Zone")
+        if swept:
+            reasons.append(f"Liquidity Sweep am Ursprung ({'SSL' if bull else 'BSL'})")
+        if htf_poi:
+            reasons.append(f"OTE-Zone liegt in einem {tf_names[1]}-FVG")
+        if sd_c:
+            reasons.append(f"OTE-Zone in frischer {'Demand' if bull else 'Supply'}-Zone ({sd_c})")
+        if kz:
+            reasons.append("Ursprung in einer Killzone (London/NY)")
+        feats = {"modell": "OTE", "tf": tf_names[0], "trend": "gegen" if counter else "mit", "struktur": kind,
+                 "fvg_in_ote": bool(fvg_in), "sweep": bool(swept), "htf_fvg": bool(htf_poi), "killzone": bool(kz),
+                 "sd_zone": sd_c or "keine", "symbol": symbol, "richtung": "LONG" if bull else "SHORT"}
+        t0 = df["time"].iloc[org]
+        return Signal(
+            symbol=symbol, direction="LONG" if bull else "SHORT",
+            status="ENTRY ERREICHT" if touch is not None else "LIMIT",
+            entry=entry, sl=sl, tp1=tp1, tp2=tps[1][0] if len(tps) > 1 else None,
+            tp3=tps[2][0] if len(tps) > 2 else None, tp_src=[x[1] for x in tps],
+            rr=round(abs(tp1 - entry) / risk, 2), score=min(score, 100),
+            htf_bias=htf_struct.trend, ltf=tf_names[0], htf=tf_names[1],
+            trend_mode="GEGEN TREND" if counter else "MIT TREND", structure=kind, model="OTE (Fib 62–79 %)",
+            reasons=reasons, sweep_time=t0, features=feats, key=f"{symbol}|{direction}|O|{t0.isoformat()}",
         )
     return None
 
@@ -472,6 +605,7 @@ def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, 
         cands = [_setup(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names)]
         if s_cfg.get("retrace_model", True):
             cands.append(_setup_retrace(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
+        cands.append(_setup_ote(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands = [x for x in cands if x and not (tf.get("only_limit") and x.status != "LIMIT")]
         final = []
         for x in cands:

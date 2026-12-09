@@ -20,7 +20,7 @@ LABELS = {
     "modell": "Modell", "tf": "Timeframe", "trend": "Trend", "struktur": "Struktur", "zone": "Entry-Zone",
     "price_action": "Price Action", "equal_level": "Equal High/Low", "killzone": "Killzone", "symbol": "Coin",
     "richtung": "Richtung", "sweep": "Sweep am Ursprung", "htf_fvg": "in HTF-FVG", "discount": "Discount",
-    "starker_impuls": "starker Impuls", "sd_zone": "S/D-Zone",
+    "starker_impuls": "starker Impuls", "sd_zone": "S/D-Zone", "ote": "Entry in OTE", "fvg_in_ote": "FVG in OTE",
 }
 
 
