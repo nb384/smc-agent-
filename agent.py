@@ -6,6 +6,7 @@ Start:
     python agent.py --test     # Testnachricht an Telegram senden
 """
 import argparse
+import subprocess
 import json
 import os
 import time
@@ -65,6 +66,13 @@ def scan(cfg: dict, notifier: Notifier, state: dict) -> int:
             for sig in analyze(sym, cache[tf["ltf"]], cache[tf["htf"]], cfg, tf, learn):
                 if sig.key in state["sent"]:
                     continue
+                # kein zweites Signal für dieselbe Zone: läuft schon ein Trade in gleicher Richtung mit ähnlichem Entry?
+                risk = abs(sig.entry - sig.sl)
+                if any(p["symbol"] == sym and p["long"] == (sig.direction == "LONG") and abs(p["entry"] - sig.entry) <= risk
+                       for p in state.get("open", {}).values()):
+                    state["sent"][sig.key] = datetime.now(timezone.utc).isoformat()
+                    print(f"[{sym}] Doppeltes Setup übersprungen ({sig.ltf} {sig.model} @ {sig.entry:.6g})")
+                    continue
                 msg_id = notifier.send(sig)
                 state["sent"][sig.key] = datetime.now(timezone.utc).isoformat()
                 tracker.register(state, sig, float(cache[tf["ltf"]]["close"].iloc[-1]), msg_id, cfg)
@@ -101,6 +109,8 @@ def main():
     ap.add_argument("--once", action="store_true", help="einmal scannen und beenden")
     ap.add_argument("--test", action="store_true", help="Telegram-Testnachricht senden")
     ap.add_argument("--report", action="store_true", help="Lern-Bericht an Telegram senden")
+    ap.add_argument("--duration", type=float, default=0, help="Dauerbetrieb für x Minuten, dann beenden (GitHub)")
+    ap.add_argument("--git", action="store_true", help="state.json nach jeder Änderung committen/pushen")
     ap.add_argument("--config", default=str(BASE / "config.yaml"))
     args = ap.parse_args()
 
@@ -113,16 +123,46 @@ def main():
         return
 
     state = load_state()
+    if args.report:
+        notifier.send_text(learner.report(state, cfg))
+        return
     tfs = cfg.get("timeframes") or [{"ltf": cfg["ltf"], "htf": cfg["htf"]}]
     print(f"SMC Agent gestartet – {len(cfg['symbols'])} Märkte, "
           f"{', '.join(t['htf'] + '/' + t['ltf'] for t in tfs)}, Börse: {cfg['exchange']}")
+    start = time.time()
+    interval = cfg.get("scan_interval", 60)
     while True:
         t0 = time.time()
-        n = scan(cfg, notifier, state)
-        print(f"{datetime.now():%Y-%m-%d %H:%M:%S}  Scan fertig – {n} neue(s) Signal(e)")
+        try:
+            n = scan(cfg, notifier, state)
+            print(f"{datetime.now():%Y-%m-%d %H:%M:%S}  Scan fertig – {n} neue(s) Signal(e)", flush=True)
+        except Exception as e:  # ein Fehler soll den Dauerbetrieb nicht beenden
+            print(f"Scan-Fehler: {e}", flush=True)
+            if args.once:
+                raise
+        if args.git:
+            git_sync()
         if args.once:
             break
-        time.sleep(max(5, cfg["scan_interval"] - (time.time() - t0)))
+        if args.duration and time.time() - start + interval > args.duration * 60:
+            print("Laufzeit erreicht – der nächste GitHub-Lauf übernimmt.")
+            break
+        time.sleep(max(5, interval - (time.time() - t0)))
+
+
+def git_sync():
+    """state.json sichern (offene Trades, Lern-Daten), nur wenn sich etwas geändert hat."""
+    run = lambda *a: subprocess.run(["git", *a], cwd=BASE, capture_output=True, text=True)
+    run("add", "state.json")
+    if run("diff", "--cached", "--quiet").returncode == 0:
+        return
+    run("commit", "-m", "Signale aktualisiert")
+    for _ in range(3):
+        run("pull", "--rebase")
+        if run("push").returncode == 0:
+            return
+        time.sleep(3)
+    print("⚠️  state.json konnte nicht gepusht werden – nächster Versuch beim nächsten Scan.")
 
 
 if __name__ == "__main__":

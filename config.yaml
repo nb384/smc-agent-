@@ -35,6 +35,8 @@ strategy:
   min_score: 60            # Mindest-Score für Signale MIT dem HTF-Trend
   entry_mode: ce           # ce = 50% des FVG (Consequent Encroachment), edge = FVG-Kante
   sl_buffer_atr: 0.15      # Puffer unter/über dem Sweep-Wick (in ATR)
+  min_sl_atr: 1.0          # SL mindestens 1× ATR vom Entry entfernt (sonst wird er erweitert)
+  min_sl_pct: 0.25         # ... und mindestens 0,25 % vom Entry (wichtig auf 1m)
   # --- Gegen-Trend-Signale ---
   counter_trend: true          # auch Signale GEGEN den HTF-Trend senden (strengere Regeln)
   counter_min_score: 55        # Mindest-Score für Gegen-Trend-Signale (max. möglich: 80, da HTF-Punkte fehlen)

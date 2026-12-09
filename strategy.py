@@ -608,7 +608,21 @@ def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, 
         cands.append(_setup_ote(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands = [x for x in cands if x and not (tf.get("only_limit") and x.status != "LIMIT")]
         final = []
+        atr_last = float(smc.atr(ltf_df).values[-1])
         for x in cands:
+            # Mindest-SL-Abstand: zu enge Stops (v.a. auf 1m) werden vom Rauschen ausgestoppt
+            min_risk = max(s_cfg.get("min_sl_atr", 1.0) * atr_last, x.entry * s_cfg.get("min_sl_pct", 0.25) / 100)
+            if abs(x.entry - x.sl) < min_risk:
+                long = x.direction == "LONG"
+                x.sl = x.entry - min_risk if long else x.entry + min_risk
+                tps = [(t, src) for t, src in zip((x.tp1, x.tp2, x.tp3), x.tp_src + [""] * 3) if t]
+                tps = [(t, src) for t, src in tps if abs(t - x.entry) / min_risk >= s_cfg["min_rr"]]
+                if not tps:
+                    continue
+                x.tp1, x.tp2, x.tp3 = (tps + [(None, "")] * 3)[0][0], (tps + [(None, "")] * 3)[1][0], (tps + [(None, "")] * 3)[2][0]
+                x.tp_src = [src for _, src in tps]
+                x.rr = round(abs(x.tp1 - x.entry) / min_risk, 2)
+                x.reasons.append(f"SL auf Mindestabstand erweitert ({min_risk / x.entry * 100:.2f} %)")
             need = s_cfg.get("counter_min_score", 55) if x.trend_mode == "GEGEN TREND" else s_cfg["min_score"]
             if active:
                 adj, why = learner.adjust(x.features, learn)
