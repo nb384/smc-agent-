@@ -1,0 +1,45 @@
+name: SMC Agent
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"    # startet alle 15 Min. einen Lauf; läuft noch einer, wartet der neue und übernimmt nahtlos
+  workflow_dispatch:           # manueller Start über den "Run workflow"-Knopf
+    inputs:
+      mode:
+        description: "scan = einmal scannen, loop = 55 Min. Dauerbetrieb, test = Telegram-Test, report = Lern-Bericht"
+        type: choice
+        default: scan
+        options: [scan, loop, test, report]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: smc-agent
+  cancel-in-progress: false    # nie einen laufenden Scan abbrechen
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 62
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Git einrichten
+        run: |
+          git config user.name "smc-agent-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Agent ausführen
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MODE: ${{ github.event_name == 'schedule' && 'loop' || inputs.mode || 'scan' }}
+        run: |
+          if [ "$MODE" = "test" ]; then python agent.py --test
+          elif [ "$MODE" = "report" ]; then python agent.py --report
+          elif [ "$MODE" = "loop" ]; then python agent.py --duration 55 --git
+          else python agent.py --once --git; fi
