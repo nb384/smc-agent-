@@ -186,7 +186,9 @@
     "1m|BTCUSDT|bull|R|2026-12-09T19:36:00+00:00": "2026-12-09T19:42:29.137273+00:00",
     "1m|XRPUSDT|bull|R|2026-12-09T19:36:00+00:00": "2026-12-09T19:42:32.457742+00:00",
     "5m|XRPUSDT|bear|O|2026-12-09T18:55:00+00:00": "2026-12-09T20:00:30.959152+00:00",
-    "1m|XRPUSDT|bear|R|2026-12-09T20:07:00+00:00": "2026-12-09T20:13:31.529506+00:00"
+    "1m|XRPUSDT|bear|R|2026-12-09T20:07:00+00:00": "2026-12-09T20:13:31.529506+00:00",
+    "15m|BTCUSDT|bear|R|2026-12-09T18:45:00+00:00": "2026-12-09T20:15:27.377538+00:00",
+    "15m|XRPUSDT|bear|R|2026-12-09T18:45:00+00:00": "2026-12-09T20:15:30.385137+00:00"
   },
   "open": {
     "5m|BTCUSDT|bull|R|2026-12-09T09:55:00+00:00": {
@@ -221,7 +223,7 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T10:35:56.999811+00:00",
-      "last_ts": "2026-12-09T20:13:00+00:00"
+      "last_ts": "2026-12-09T20:14:00+00:00"
     },
     "15m|XRPUSDT|bear|R|2026-12-09T15:00:00+00:00": {
       "symbol": "XRPUSDT",
@@ -256,7 +258,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-09T18:15:08.741777+00:00",
-      "last_ts": "2026-12-09T20:13:00+00:00"
+      "last_ts": "2026-12-09T20:14:00+00:00"
     },
     "1m|XRPUSDT|bear|O|2026-12-09T18:55:00+00:00": {
       "symbol": "XRPUSDT",
@@ -288,7 +290,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-09T19:40:32.604313+00:00",
-      "last_ts": "2026-12-09T20:13:00+00:00"
+      "last_ts": "2026-12-09T20:14:00+00:00"
     },
     "1m|BTCUSDT|bull|R|2026-12-09T19:36:00+00:00": {
       "symbol": "BTCUSDT",
@@ -323,7 +325,42 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T19:42:29.137435+00:00",
-      "last_ts": "2026-12-09T20:13:00+00:00"
+      "last_ts": "2026-12-09T20:14:00+00:00"
+    },
+    "15m|BTCUSDT|bear|R|2026-12-09T18:45:00+00:00": {
+      "symbol": "BTCUSDT",
+      "long": false,
+      "ltf": "15m",
+      "entry": 50287.44,
+      "sl": 51100.603770429545,
+      "tps": [
+        48466.72,
+        48210.44,
+        48130.23
+      ],
+      "stage": "active",
+      "near_sent": true,
+      "hits": 0,
+      "be": false,
+      "msg_id": 442,
+      "features": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "gegen",
+        "struktur": "MSS",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": false,
+        "symbol": "BTCUSDT",
+        "richtung": "SHORT"
+      },
+      "created": "2026-12-09T20:15:27.377697+00:00",
+      "last_ts": null
     }
   },
   "closed_total": 69,
