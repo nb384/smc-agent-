@@ -195,40 +195,7 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T10:35:56.999811+00:00",
-      "last_ts": "2026-12-09T15:08:00+00:00"
-    },
-    "1m|BTCUSDT|bull|R|2026-12-09T14:37:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": true,
-      "ltf": "1m",
-      "entry": 49935.545,
-      "sl": 49587.568723659315,
-      "tps": [
-        50770.45
-      ],
-      "stage": "wait",
-      "near_sent": false,
-      "hits": 0,
-      "be": false,
-      "msg_id": 395,
-      "features": {
-        "modell": "Retracement",
-        "tf": "1m",
-        "trend": "mit",
-        "struktur": "Displacement",
-        "zone": "FVG",
-        "sweep": false,
-        "htf_fvg": false,
-        "killzone": true,
-        "discount": true,
-        "starker_impuls": true,
-        "sd_zone": "15m",
-        "ote": true,
-        "symbol": "BTCUSDT",
-        "richtung": "LONG"
-      },
-      "created": "2026-12-09T14:58:33.298673+00:00",
-      "last_ts": "2026-12-09T15:08:00+00:00"
+      "last_ts": "2026-12-09T15:09:00+00:00"
     }
   },
   "closed_total": 62,
