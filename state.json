@@ -155,40 +155,6 @@
     "1m|XRPUSDT|bull|R|2026-12-09T12:28:00+00:00": "2026-12-09T12:55:26.403350+00:00"
   },
   "open": {
-    "5m|BTCUSDT|bull|R|2026-12-09T06:45:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": true,
-      "ltf": "5m",
-      "entry": 47968.555,
-      "sl": 47419.45585170862,
-      "tps": [
-        49726.0,
-        50288.87,
-        52680.8
-      ],
-      "stage": "wait",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 318,
-      "features": {
-        "modell": "Retracement",
-        "tf": "5m",
-        "trend": "mit",
-        "struktur": "MSS",
-        "zone": "FVG",
-        "sweep": true,
-        "htf_fvg": false,
-        "killzone": false,
-        "discount": true,
-        "starker_impuls": true,
-        "sd_zone": "keine",
-        "symbol": "BTCUSDT",
-        "richtung": "LONG"
-      },
-      "created": "2026-12-09T08:26:12.096306+00:00",
-      "last_ts": "2026-12-09T12:54:00+00:00"
-    },
     "5m|XRPUSDT|bull|R|2026-12-09T06:45:00+00:00": {
       "symbol": "XRPUSDT",
       "long": true,
@@ -221,7 +187,7 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T08:26:16.736862+00:00",
-      "last_ts": "2026-12-09T12:54:00+00:00"
+      "last_ts": "2026-12-09T12:55:00+00:00"
     },
     "5m|XRPUSDT|bull|2026-12-09T06:35:00+00:00": {
       "symbol": "XRPUSDT",
@@ -253,7 +219,7 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T09:51:31.287385+00:00",
-      "last_ts": "2026-12-09T12:54:00+00:00"
+      "last_ts": "2026-12-09T12:55:00+00:00"
     },
     "5m|BTCUSDT|bull|R|2026-12-09T09:55:00+00:00": {
       "symbol": "BTCUSDT",
@@ -268,8 +234,8 @@
       ],
       "stage": "active",
       "near_sent": true,
-      "hits": 0,
-      "be": false,
+      "hits": 1,
+      "be": true,
       "msg_id": 331,
       "features": {
         "modell": "Retracement",
@@ -287,72 +253,7 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T10:35:56.999811+00:00",
-      "last_ts": "2026-12-09T12:54:00+00:00"
-    },
-    "5m|BTCUSDT|bull|O|2026-12-09T09:55:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": true,
-      "ltf": "5m",
-      "entry": 48458.202150000005,
-      "sl": 48110.491395875855,
-      "tps": [
-        49242.0,
-        49542.1779,
-        49726.0
-      ],
-      "stage": "active",
-      "near_sent": true,
-      "hits": 2,
-      "be": true,
-      "msg_id": 345,
-      "features": {
-        "modell": "OTE",
-        "tf": "5m",
-        "trend": "mit",
-        "struktur": "MSS",
-        "fvg_in_ote": false,
-        "sweep": true,
-        "htf_fvg": false,
-        "killzone": true,
-        "sd_zone": "keine",
-        "symbol": "BTCUSDT",
-        "richtung": "LONG"
-      },
-      "created": "2026-12-09T10:53:24.328033+00:00",
-      "last_ts": "2026-12-09T12:54:00+00:00"
-    },
-    "1m|BTCUSDT|bull|R|2026-12-09T12:46:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": true,
-      "ltf": "1m",
-      "entry": 49365.71,
-      "sl": 49235.68109764094,
-      "tps": [
-        49679.53
-      ],
-      "stage": "wait",
-      "near_sent": false,
-      "hits": 0,
-      "be": false,
-      "msg_id": 372,
-      "features": {
-        "modell": "Retracement",
-        "tf": "1m",
-        "trend": "mit",
-        "struktur": "BOS",
-        "zone": "FVG",
-        "sweep": false,
-        "htf_fvg": false,
-        "killzone": true,
-        "discount": true,
-        "starker_impuls": false,
-        "sd_zone": "keine",
-        "ote": true,
-        "symbol": "BTCUSDT",
-        "richtung": "LONG"
-      },
-      "created": "2026-12-09T12:55:22.046637+00:00",
-      "last_ts": null
+      "last_ts": "2026-12-09T12:55:00+00:00"
     },
     "1m|XRPUSDT|bull|R|2026-12-09T12:28:00+00:00": {
       "symbol": "XRPUSDT",
@@ -386,10 +287,10 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T12:55:26.403513+00:00",
-      "last_ts": null
+      "last_ts": "2026-12-09T12:55:00+00:00"
     }
   },
-  "closed_total": 58,
+  "closed_total": 59,
   "history": [
     {
       "f": {},
@@ -1500,6 +1401,24 @@
       "outcome": "loss",
       "r": -1.0,
       "closed": "2026-12-09T12:50:28.111426+00:00"
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "fvg_in_ote": false,
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 3.01,
+      "closed": "2026-12-09T12:56:22.595662+00:00"
     }
   ],
   "last_report_n": 58
