@@ -162,7 +162,8 @@
     "1m|XRPUSDT|bull|R|2026-12-09T14:37:00+00:00": "2026-12-09T14:57:37.044349+00:00",
     "1m|BTCUSDT|bull|R|2026-12-09T14:37:00+00:00": "2026-12-09T14:58:33.298481+00:00",
     "5m|XRPUSDT|bull|R|2026-12-09T14:20:00+00:00": "2026-12-09T15:15:36.501968+00:00",
-    "5m|BTCUSDT|bull|R|2026-12-09T14:15:00+00:00": "2026-12-09T15:20:32.966902+00:00"
+    "5m|BTCUSDT|bull|R|2026-12-09T14:15:00+00:00": "2026-12-09T15:20:32.966902+00:00",
+    "1m|BTCUSDT|bull|R|2026-12-09T15:18:00+00:00": "2026-12-09T15:26:33.540201+00:00"
   },
   "open": {
     "5m|BTCUSDT|bull|R|2026-12-09T09:55:00+00:00": {
@@ -197,7 +198,7 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T10:35:56.999811+00:00",
-      "last_ts": "2026-12-09T15:24:00+00:00"
+      "last_ts": "2026-12-09T15:25:00+00:00"
     },
     "5m|XRPUSDT|bull|R|2026-12-09T14:20:00+00:00": {
       "symbol": "XRPUSDT",
@@ -232,7 +233,7 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T15:15:36.502133+00:00",
-      "last_ts": "2026-12-09T15:24:00+00:00"
+      "last_ts": "2026-12-09T15:25:00+00:00"
     },
     "5m|BTCUSDT|bull|R|2026-12-09T14:15:00+00:00": {
       "symbol": "BTCUSDT",
@@ -267,7 +268,41 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T15:20:32.967060+00:00",
-      "last_ts": "2026-12-09T15:24:00+00:00"
+      "last_ts": "2026-12-09T15:25:00+00:00"
+    },
+    "1m|BTCUSDT|bull|R|2026-12-09T15:18:00+00:00": {
+      "symbol": "BTCUSDT",
+      "long": true,
+      "ltf": "1m",
+      "entry": 50475.49,
+      "sl": 50338.04811522851,
+      "tps": [
+        50769.68,
+        50794.49
+      ],
+      "stage": "wait",
+      "near_sent": false,
+      "hits": 0,
+      "be": false,
+      "msg_id": 400,
+      "features": {
+        "modell": "Retracement",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "created": "2026-12-09T15:26:33.540360+00:00",
+      "last_ts": null
     }
   },
   "closed_total": 62,
