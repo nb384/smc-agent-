@@ -48,7 +48,7 @@ strategy:
   retrace_model: true          # Impuls (Displacement + FVG) → erster Rücklauf in den OB am Ursprung
   retrace_entry: edge          # OB-Entry: edge = Zonen-Kante (Oberkante bei Long), ce = 50 % der Zone
   retrace_zone: auto           # auto = Bot schätzt, wo der Rücklauf wahrscheinlich dreht: FVG oder OB; ob = nur OB; fvg = nur FVG
-  retrace_fvg_min_conf: 3      # auto: FVG nur bei >= x Bestätigungen (starker Impuls, HTF-Trend, Strukturbruch, großes FVG);
+  retrace_fvg_min_conf: 4      # auto: FVG nur bei >= x Bestätigungen (starker Impuls, HTF-Trend, Strukturbruch, großes FVG);
                                #       unberührte Liquidität zwischen FVG und OB zählt -2 → dann OB
                                # (FVG-Entry nutzt entry_mode: ce = 50 %, edge = FVG-Kante; SL bleibt unter dem OB)
   retrace_fvg_max_pos: 0.5     # FVG zählt nur, wenn es in der unteren Hälfte des Impulses liegt (Discount); 1.0 = egal wo
@@ -87,6 +87,11 @@ learning:
   min_zone_trades: 10          # FVG vs. OB erst vergleichen, wenn beide je 10 Trades haben
   report_every: 10             # alle 10 abgeschlossenen Trades ein Lern-Bericht in Telegram
   keep_trades: 1000
+
+# Tagesstatistik in Telegram (Signale, Entries, TP/SL, Ergebnis in R der letzten 24 Std.)
+daily_report:
+  enabled: true
+  hour: 21                     # ab 21 Uhr (deutsche Zeit) einmal am Tag
 
 notify:
   console: true

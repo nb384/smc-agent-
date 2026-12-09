@@ -4,6 +4,7 @@ Start:
     python agent.py            # Dauerbetrieb (scannt alle scan_interval Sekunden)
     python agent.py --once     # einmal scannen und beenden (z.B. für Cron)
     python agent.py --test     # Testnachricht an Telegram senden
+    python agent.py --daily    # Tagesstatistik sofort senden
 """
 import argparse
 import subprocess
@@ -20,6 +21,7 @@ from notifier import Notifier
 from strategy import analyze
 import tracker
 import learner
+import stats
 
 BASE = Path(__file__).parent
 STATE_FILE = BASE / "state.json"
@@ -76,6 +78,7 @@ def scan(cfg: dict, notifier: Notifier, state: dict) -> int:
                 msg_id = notifier.send(sig)
                 state["sent"][sig.key] = datetime.now(timezone.utc).isoformat()
                 tracker.register(state, sig, float(cache[tf["ltf"]]["close"].iloc[-1]), msg_id, cfg)
+                stats.log(state, "signal", {"symbol": sym, "ltf": sig.ltf})
                 sent += 1
         # laufende Trades prüfen (Zone nah? Entry? TP / SL?) – neue Signale starten ab der nächsten Kerze
         try:
@@ -88,6 +91,10 @@ def scan(cfg: dict, notifier: Notifier, state: dict) -> int:
     if every and n_closed >= state.get("last_report_n", 0) + every:
         notifier.send_text(learner.report(state, cfg))
         state["last_report_n"] = n_closed
+    # Tagesstatistik einmal am Tag
+    if stats.due(state, cfg):
+        notifier.send_text(stats.report(state))
+        stats.mark_sent(state)
     if failed:
         _alert_data_error(notifier, state, failed)
     save_state(state)
@@ -109,6 +116,7 @@ def main():
     ap.add_argument("--once", action="store_true", help="einmal scannen und beenden")
     ap.add_argument("--test", action="store_true", help="Telegram-Testnachricht senden")
     ap.add_argument("--report", action="store_true", help="Lern-Bericht an Telegram senden")
+    ap.add_argument("--daily", action="store_true", help="Tagesstatistik jetzt an Telegram senden")
     ap.add_argument("--duration", type=float, default=0, help="Dauerbetrieb für x Minuten, dann beenden (GitHub)")
     ap.add_argument("--git", action="store_true", help="state.json nach jeder Änderung committen/pushen")
     ap.add_argument("--config", default=str(BASE / "config.yaml"))
@@ -125,6 +133,9 @@ def main():
     state = load_state()
     if args.report:
         notifier.send_text(learner.report(state, cfg))
+        return
+    if args.daily:
+        notifier.send_text(stats.report(state))
         return
     tfs = cfg.get("timeframes") or [{"ltf": cfg["ltf"], "htf": cfg["htf"]}]
     print(f"SMC Agent gestartet – {len(cfg['symbols'])} Märkte, "

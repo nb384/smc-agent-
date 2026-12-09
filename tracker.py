@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 
 import learner
+import stats
 from notifier import _fmt
 
 _TF_MIN = {"1m": 1, "3m": 3, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "2h": 120, "4h": 240, "1d": 1440}
@@ -80,6 +81,7 @@ def update(state: dict, symbol: str, cache: dict, fetch, cfg: dict, notifier):
 
             if p["stage"] == "wait":
                 if hi >= T[0]:
+                    stats.log(state, "missed", p)
                     msgs.append(f"⌛ {_head(p)}: <b>verpasst</b> – TP1 {_fmt(p['tps'][0])} erreicht, ohne dass der Entry kam.")
                     done = True
                     break
@@ -91,6 +93,7 @@ def update(state: dict, symbol: str, cache: dict, fetch, cfg: dict, notifier):
                                     f"<i>Limit-Order prüfen / bereit machen.</i>")
                 if lo <= E:
                     p["stage"] = "active"
+                    stats.log(state, "entry", p)
                     msgs.append(f"🎯 {_head(p)}: <b>Entry erreicht</b> @ {_fmt(e)} · SL {_fmt(p['sl'])}")
                     if lo <= S:  # gleiche Kerze bis zum SL durchgerauscht
                         msgs.append(f"❌ {_head(p)}: <b>SL erreicht</b> @ {_fmt(p['sl'])} (−1 R)")
@@ -131,6 +134,7 @@ def update(state: dict, symbol: str, cache: dict, fetch, cfg: dict, notifier):
         # abgelaufen: Entry nach max_age_bars Kerzen des Signal-Timeframes nicht erreicht
         max_age = timedelta(minutes=_TF_MIN.get(p["ltf"], 15) * t_cfg.get("max_age_bars", 100))
         if not done and p["stage"] == "wait" and now - created.to_pydatetime() > max_age:
+            stats.log(state, "expired", p)
             msgs.append(f"⌛ {_head(p)}: Setup <b>abgelaufen</b> – Entry {_fmt(e)} wurde nicht erreicht.")
             done = True
         for m in msgs:
