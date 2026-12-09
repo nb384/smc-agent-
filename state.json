@@ -203,42 +203,7 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T10:35:56.999811+00:00",
-      "last_ts": "2026-12-09T17:30:00+00:00"
-    },
-    "5m|XRPUSDT|bull|R|2026-12-09T14:20:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": true,
-      "ltf": "5m",
-      "entry": 0.8187,
-      "sl": 0.8056839886405095,
-      "tps": [
-        0.8818,
-        0.8941,
-        0.8956
-      ],
-      "stage": "active",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 398,
-      "features": {
-        "modell": "Retracement",
-        "tf": "5m",
-        "trend": "mit",
-        "struktur": "BOS",
-        "zone": "FVG",
-        "sweep": false,
-        "htf_fvg": true,
-        "killzone": true,
-        "discount": true,
-        "starker_impuls": true,
-        "sd_zone": "keine",
-        "ote": false,
-        "symbol": "XRPUSDT",
-        "richtung": "LONG"
-      },
-      "created": "2026-12-09T15:15:36.502133+00:00",
-      "last_ts": "2026-12-09T17:30:00+00:00"
+      "last_ts": "2026-12-09T17:31:00+00:00"
     },
     "5m|BTCUSDT|bull|R|2026-12-09T14:15:00+00:00": {
       "symbol": "BTCUSDT",
@@ -273,7 +238,7 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T15:20:32.967060+00:00",
-      "last_ts": "2026-12-09T17:30:00+00:00"
+      "last_ts": "2026-12-09T17:31:00+00:00"
     },
     "15m|XRPUSDT|bull|R|2026-12-09T12:00:00+00:00": {
       "symbol": "XRPUSDT",
@@ -308,10 +273,10 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T15:45:34.896220+00:00",
-      "last_ts": "2026-12-09T17:30:00+00:00"
+      "last_ts": "2026-12-09T17:31:00+00:00"
     }
   },
-  "closed_total": 63,
+  "closed_total": 64,
   "history": [
     {
       "f": {},
@@ -1524,6 +1489,27 @@
       "outcome": "loss",
       "r": -1.0,
       "closed": "2026-12-09T17:23:50.834179+00:00"
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "zone": "FVG",
+        "sweep": false,
+        "htf_fvg": true,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": false,
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-12-09T17:32:50.739434+00:00"
     }
   ],
   "last_report_n": 58
