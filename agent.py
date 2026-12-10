@@ -5,13 +5,14 @@ Start:
     python agent.py --once     # einmal scannen und beenden (z.B. für Cron)
     python agent.py --test     # Testnachricht an Telegram senden
     python agent.py --daily    # Tagesstatistik sofort senden
+    python agent.py --backtest --duration 50   # 50 Min. vergangene Tage backtesten
 """
 import argparse
 import subprocess
 import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
@@ -22,6 +23,7 @@ from strategy import analyze
 import tracker
 import learner
 import stats
+import backtest
 
 BASE = Path(__file__).parent
 STATE_FILE = BASE / "state.json"
@@ -47,16 +49,22 @@ def save_state(state: dict):
     STATE_FILE.write_text(json.dumps(state, indent=2))
 
 
-def scan(cfg: dict, notifier: Notifier, state: dict) -> int:
+def scan(cfg: dict, notifier: Notifier, state: dict, morning: bool = True) -> int:
     sent = 0
     failed = []
     tfs = cfg.get("timeframes") or [{"ltf": cfg["ltf"], "htf": cfg["htf"]}]
     learn = learner.build(state, cfg)
     if learn["active"]:
         print(f"🧠 Lernen aktiv: {learn['n']} Trades, {len(learn['deltas'])} Merkmale angepasst")
+    signals_on = stats.signal_hours(cfg)
+    if signals_on and morning:
+        msg = backtest.night_summary(state, cfg)   # erster Scan am Morgen: Ergebnis des Nacht-Backtests
+        if msg:
+            notifier.send_text(msg)
+            state["bt_night"] = {}
     for sym in cfg["symbols"]:
         cache = {}
-        for tf in tfs:
+        for tf in (tfs if signals_on else []):   # außerhalb der Setup-Zeit keine neuen Signale, nur Tracking
             try:
                 for t in (tf["ltf"], tf["htf"]):
                     if t not in cache:
@@ -116,6 +124,7 @@ def main():
     ap.add_argument("--once", action="store_true", help="einmal scannen und beenden")
     ap.add_argument("--test", action="store_true", help="Telegram-Testnachricht senden")
     ap.add_argument("--report", action="store_true", help="Lern-Bericht an Telegram senden")
+    ap.add_argument("--backtest", action="store_true", help="Backtest jetzt laufen lassen (mit --duration)")
     ap.add_argument("--daily", action="store_true", help="Tagesstatistik jetzt an Telegram senden")
     ap.add_argument("--duration", type=float, default=0, help="Dauerbetrieb für x Minuten, dann beenden (GitHub)")
     ap.add_argument("--git", action="store_true", help="state.json nach jeder Änderung committen/pushen")
@@ -145,12 +154,17 @@ def main():
     while True:
         t0 = time.time()
         try:
-            n = scan(cfg, notifier, state)
+            n = scan(cfg, notifier, state, morning=not args.backtest)
             print(f"{datetime.now():%Y-%m-%d %H:%M:%S}  Scan fertig – {n} neue(s) Signal(e)", flush=True)
         except Exception as e:  # ein Fehler soll den Dauerbetrieb nicht beenden
             print(f"Scan-Fehler: {e}", flush=True)
             if args.once:
                 raise
+        # Nacht: freie Zeit für den Backtest nutzen (oder Modus --backtest)
+        if (args.backtest or not stats.signal_hours(cfg)) and cfg.get("backtest", {}).get("enabled", True):
+            left = args.duration * 60 - (time.time() - start) if args.duration else 1e9
+            if left > 5 * 60:
+                run_backtest_unit(cfg, state)
         if args.git:
             git_sync()
         if args.once:
@@ -159,6 +173,30 @@ def main():
             print("Laufzeit erreicht – der nächste GitHub-Lauf übernimmt.")
             break
         time.sleep(max(5, interval - (time.time() - t0)))
+    if args.backtest:  # manueller Backtest: Ergebnis direkt schicken
+        msg = backtest.night_summary(state, cfg)
+        if msg:
+            notifier.send_text(msg.replace("Nacht-Backtest", "Backtest").replace(" Ab 6 Uhr kommen wieder Setups.", ""))
+            state["bt_night"] = {}
+            save_state(state)
+            if args.git:
+                git_sync()
+
+
+def run_backtest_unit(cfg: dict, state: dict):
+    unit = backtest.next_unit(state, cfg)
+    if not unit:
+        return
+    try:
+        backtest.run_unit(state, cfg, *unit)
+    except Exception as e:
+        print(f"Backtest-Fehler {unit[0]} {unit[1]['ltf']}: {e}")
+        # Tag überspringen, damit ein Datenfehler den Backtest nicht dauerhaft blockiert
+        k = f"{unit[0]}|{unit[1]['ltf']}"
+        bt = state["bt"]
+        bt["cursor"][k] = (datetime.fromisoformat(bt["cursor"][k]) - timedelta(days=1)).isoformat()
+        bt["days"][k] = bt["days"].get(k, 0) + 1
+    save_state(state)
 
 
 def git_sync():

@@ -27,7 +27,8 @@ def report(state: dict, hours: int = 24) -> str:
     now = datetime.now(timezone.utc)
     since = now - timedelta(hours=hours)
     evs = _since(state.get("events", []), "t", since)
-    hist = [h for h in _since(state.get("history", []), "closed", since) if h["outcome"] in ("win", "loss")]
+    hist = [h for h in _since(state.get("history", []), "closed", since)
+            if h["outcome"] in ("win", "loss") and not h.get("bt")]
     cnt = lambda ev: sum(e["ev"] == ev for e in evs)
 
     lines = [f"📊 <b>Tagesstatistik</b> – {now.astimezone(TZ):%d.%m.%Y}",
@@ -63,13 +64,26 @@ def report(state: dict, hours: int = 24) -> str:
     waiting = sum(p["stage"] == "wait" for p in open_)
     lines += ["", f"📂 Offen: {active} im Trade · {waiting} warten auf Entry"]
 
-    allh = [h for h in state.get("history", []) if h["outcome"] in ("win", "loss")]
+    allh = [h for h in state.get("history", []) if h["outcome"] in ("win", "loss") and not h.get("bt")]
     if allh:
         w = sum(h["outcome"] == "win" for h in allh)
         r = sum(h["r"] for h in allh)
-        lines.append(f"📈 Gesamt seit Start: {len(allh)} Trades · {w / len(allh) * 100:.0f} % · {r:+.1f} R")
+        lines.append(f"📈 Live gesamt seit Start: {len(allh)} Trades · {w / len(allh) * 100:.0f} % · {r:+.1f} R")
+    bth = [h for h in state.get("history", []) if h.get("bt")]
+    if bth:
+        w = sum(h["outcome"] == "win" for h in bth)
+        lines.append(f"🔬 Backtest gesamt: {len(bth)} Trades · {w / len(bth) * 100:.0f} % · {sum(h['r'] for h in bth):+.1f} R")
     lines.append("\n<i>R = Vielfaches des Risikos (1 R = Abstand Entry–SL).</i>")
     return "\n".join(lines)
+
+
+def signal_hours(cfg: dict) -> bool:
+    """Liegt die aktuelle deutsche Uhrzeit im Zeitfenster für Setups (active_hours)?"""
+    a = cfg.get("active_hours")
+    if not a:
+        return True
+    h = datetime.now(TZ).hour
+    return a.get("from", 0) <= h < a.get("to", 24)
 
 
 def due(state: dict, cfg: dict) -> bool:

@@ -76,3 +76,26 @@ def fetch_with_fallback(exchange: str, symbol: str, timeframe: str, limit: int =
         except Exception as e:  # nächste Börse versuchen
             errors.append(f"{ex}: {str(e)[:80]}")
     raise RuntimeError(" | ".join(errors))
+
+
+def fetch_range(symbol: str, timeframe: str, start, end) -> pd.DataFrame:
+    """Historische Kerzen von Binance zwischen start und end (pd.Timestamp, UTC) – für den Backtest.
+    Nur abgeschlossene Kerzen."""
+    s_ms, e_ms = int(start.timestamp() * 1000), int(end.timestamp() * 1000)
+    rows = []
+    while s_ms < e_ms:
+        r = requests.get("https://data-api.binance.vision/api/v3/klines",
+                         params={"symbol": symbol, "interval": timeframe, "startTime": s_ms,
+                                 "endTime": e_ms, "limit": 1000}, timeout=20)
+        r.raise_for_status()
+        part = [k[:6] for k in r.json()]
+        if not part:
+            break
+        rows += part
+        s_ms = int(part[-1][0]) + 1
+        if len(part) < 1000:
+            break
+    if not rows:
+        raise RuntimeError(f"Binance: keine historischen Daten für {symbol} {timeframe}")
+    df = _frame(rows).drop_duplicates("time").reset_index(drop=True)
+    return df

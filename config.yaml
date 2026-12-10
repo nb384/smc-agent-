@@ -27,6 +27,18 @@ ltf: 15m
 
 scan_interval: 60       # Sekunden zwischen zwei Scans im Dauerbetrieb
 
+# Setups nur in diesem Zeitfenster schicken (deutsche Zeit). Laufende Trades (TP/SL) werden
+# immer weiter verfolgt. In der Zeit dazwischen läuft der Nacht-Backtest (siehe backtest).
+active_hours:
+  from: 6
+  to: 22
+
+# Nacht-Backtest: vergangene Tage Kerze für Kerze testen und daraus lernen
+backtest:
+  enabled: true
+  max_days: 90                 # so viele Tage pro Coin/Timeframe maximal zurück testen
+  forward_bars: 1000           # wie lange ein Backtest-Trade höchstens verfolgt wird (Kerzen)
+
 strategy:
   swing_length: 3          # Kerzen links/rechts für Swing-Hoch/-Tief
   htf_swing_length: 3
@@ -86,7 +98,8 @@ learning:
   max_adjust: 15               # maximal ±15 Punkte pro Setup
   min_zone_trades: 10          # FVG vs. OB erst vergleichen, wenn beide je 10 Trades haben
   report_every: 10             # alle 10 abgeschlossenen Trades ein Lern-Bericht in Telegram
-  keep_trades: 1000
+  keep_trades: 3000           # gespeicherte Trades (Live-Trades werden bevorzugt behalten)
+  use_backtest: true           # Backtest-Trades fürs Lernen mitbenutzen
 
 # Tagesstatistik in Telegram (Signale, Entries, TP/SL, Ergebnis in R der letzten 24 Std.)
 daily_report:

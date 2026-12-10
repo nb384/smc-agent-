@@ -31,15 +31,28 @@ def _name(k: str, v) -> str:
     return f"{lab} {v}"
 
 
-def record(state: dict, p: dict, outcome: str, r: float, cfg: dict):
-    """Abgeschlossenen Trade speichern (aus tracker.py aufgerufen)."""
+def record(state: dict, p: dict, outcome: str, r: float, cfg: dict, closed: str | None = None, bt: bool = False):
+    """Abgeschlossenen Trade speichern (live aus tracker.py, bt=True aus dem Nacht-Backtest)."""
     if outcome not in ("win", "loss"):
         return
-    state["closed_total"] = state.get("closed_total", 0) + 1
+    if not bt:
+        state["closed_total"] = state.get("closed_total", 0) + 1
     hist = state.setdefault("history", [])
-    hist.append({"f": p.get("features", {}), "outcome": outcome, "r": round(r, 2),
-                 "closed": datetime.now(timezone.utc).isoformat()})
-    del hist[:-cfg.get("learning", {}).get("keep_trades", 1000)]
+    h = {"f": p.get("features", {}), "outcome": outcome, "r": round(float(r), 2),
+         "closed": closed or datetime.now(timezone.utc).isoformat()}
+    if bt:
+        h["bt"] = True
+    hist.append(h)
+    keep = cfg.get("learning", {}).get("keep_trades", 3000)
+    if len(hist) > keep:  # Live-Trades bevorzugt behalten, älteste Backtest-Trades zuerst löschen
+        n_bt = sum(1 for x in hist if x.get("bt"))
+        drop = len(hist) - keep
+        if n_bt >= drop:
+            idx = [i for i, x in enumerate(hist) if x.get("bt")][:drop]
+            for i in reversed(idx):
+                del hist[i]
+        else:
+            del hist[:drop]
 
 
 def realized_r(p: dict) -> float:
@@ -52,9 +65,14 @@ def realized_r(p: dict) -> float:
     return sum(rs[i] * part for i in range(p["hits"]))
 
 
+def _hist(state: dict, cfg: dict) -> list:
+    use_bt = cfg.get("learning", {}).get("use_backtest", True)
+    return [h for h in state.get("history", []) if h["outcome"] in ("win", "loss") and (use_bt or not h.get("bt"))]
+
+
 def build(state: dict, cfg: dict) -> dict:
     l_cfg = cfg.get("learning", {})
-    hist = [h for h in state.get("history", []) if h["outcome"] in ("win", "loss")]
+    hist = _hist(state, cfg)
     n = len(hist)
     model = {"active": False, "n": n, "max_adjust": l_cfg.get("max_adjust", 15)}
     if not l_cfg.get("enabled", True) or n < l_cfg.get("min_trades", 15):
@@ -107,7 +125,7 @@ def adjust(features: dict, model: dict) -> tuple[int, str]:
 
 def report(state: dict, cfg: dict) -> str:
     """Lern-Bericht für Telegram."""
-    hist = [h for h in state.get("history", []) if h["outcome"] in ("win", "loss")]
+    hist = _hist(state, cfg)
     if not hist:
         return "🧠 <b>Lern-Bericht</b>\nNoch keine abgeschlossenen Trades."
     n = len(hist)
@@ -115,7 +133,12 @@ def report(state: dict, cfg: dict) -> str:
     rsum = sum(h["r"] for h in hist)
     lines = ["🧠 <b>Lern-Bericht</b>",
              f"Trades: <b>{n}</b> · Trefferquote: <b>{wins / n * 100:.0f} %</b> · "
-             f"Summe: <b>{rsum:+.1f} R</b> · Ø {rsum / n:+.2f} R/Trade", ""]
+             f"Summe: <b>{rsum:+.1f} R</b> · Ø {rsum / n:+.2f} R/Trade"]
+    for lab, part in (("Live", [h for h in hist if not h.get("bt")]), ("Backtest", [h for h in hist if h.get("bt")])):
+        if part:
+            w = sum(h["outcome"] == "win" for h in part)
+            lines.append(f"{lab}: {len(part)} Trades · {w / len(part) * 100:.0f} % · {sum(h['r'] for h in part):+.1f} R")
+    lines.append("")
     for k in ("tf", "modell", "zone", "trend", "symbol"):
         groups = {}
         for h in hist:
