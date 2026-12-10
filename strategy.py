@@ -56,6 +56,7 @@ class Signal:
     tp3: float | None = None
     tp_src: list = field(default_factory=list)   # Herkunft von TP1/TP2/TP3 (Liquidität / POI)
     features: dict = field(default_factory=dict)  # Merkmale fürs Lernen (welche Setups funktionieren?)
+    miss_level: float | None = None  # "verpasst", wenn dieses Ziel vor dem Entry erreicht wird (ursprüngliches TP1)
 
 
 def _in_killzone(ts: pd.Timestamp, zones) -> bool:
@@ -689,6 +690,25 @@ def _setup_breaker(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
     return None
 
 
+def _near_tp1(x: Signal, s_cfg: dict):
+    """Näheres TP1 (tp1_rr, z. B. 1,5 R) als Teilgewinn; danach SL auf Entry.
+    Die bisherigen Ziele TP1/TP2 werden zu TP2/TP3. Mehr Trades enden im Plus oder bei ±0."""
+    k = s_cfg.get("tp1_rr")
+    if not k or x.miss_level is not None:
+        return
+    risk = abs(x.entry - x.sl)
+    if abs(x.tp1 - x.entry) <= k * risk * 1.05:
+        x.miss_level = x.tp1
+        return
+    sg = 1 if x.direction == "LONG" else -1
+    x.miss_level = x.tp1
+    tps = [(x.entry + sg * k * risk, f"Teilgewinn {k:g} R")] + \
+          [(t, src) for t, src in zip((x.tp1, x.tp2), x.tp_src + [""] * 2) if t]
+    x.tp1, x.tp2, x.tp3 = (tps + [(None, "")] * 3)[0][0], (tps + [(None, "")] * 3)[1][0], (tps + [(None, "")] * 3)[2][0]
+    x.tp_src = [src for _, src in tps]
+    x.rr = round(k, 2)
+
+
 def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, tf: dict | None = None,
             learn: dict | None = None) -> list[Signal]:
     """tf = ein Eintrag aus cfg["timeframes"] (ltf, htf, optional min_score / counter_min_score / only_limit).
@@ -720,6 +740,8 @@ def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, 
         cands.append(_setup_ote(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands.append(_setup_breaker(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands = [x for x in cands if x and not (tf.get("only_limit") and x.status != "LIMIT")]
+        if tf.get("killzone_only"):  # auf diesem Timeframe nur Setups aus den Killzones (London/NY)
+            cands = [x for x in cands if x.features.get("killzone") is True]
         if tf.get("models"):  # nur die für diesen Timeframe freigegebenen Modelle
             allow = {m.lower() for m in tf["models"]}
             cands = [x for x in cands if x.features.get("modell", "").lower() in allow]
@@ -746,6 +768,7 @@ def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, 
                 if adj:
                     x.reasons.append(f"🧠 Lern-Anpassung {adj:+d}: {why}")
             if x.score >= need:
+                _near_tp1(x, s_cfg)
                 final.append(x)
         if final:  # pro Richtung nur das stärkste Setup senden
             best = max(final, key=lambda x: x.score)

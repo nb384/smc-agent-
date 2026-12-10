@@ -17,12 +17,14 @@ symbols:
 # Optional pro Zeile: min_score / counter_min_score (strenger) und
 # only_limit: true = nur Setups schicken, deren Entry noch NICHT erreicht ist
 timeframes:
+# killzone_only = nur Setups aus den Killzones (London/NY). 60-Tage-Test (10.10.–08.12.): 15m ab Score 70 +
+# 5m/1m nur Killzone + TP1 bei 1,5 R = 43 % Treffer, +31 R (vorher 31 %, +48 R bei doppelt so vielen Signalen).
 # models = welche Modelle auf diesem Timeframe erlaubt sind (Sweep, Retracement, OTE, Breaker, Mitigation).
 # Abgeschaltet wurde je Modell der schlechteste Timeframe aus dem 30-Tage-Test (09.11.–09.12., BTC+XRP):
 #   Sweep auf 1m (−11,9 R) · Retracement auf 5m (−41,4 R) und 1m (−13,0 R) · OTE auf 15m (−1,5 R) · Breaker/Mitigation nur 15m
-  - {ltf: 15m, htf: 4h,  models: [Sweep, Retracement, Breaker, Mitigation]}
-  - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, models: [Sweep, OTE]}
-  - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true, models: [OTE]}
+  - {ltf: 15m, htf: 4h,  min_score: 70, counter_min_score: 70, models: [Sweep, Retracement, Breaker, Mitigation]}
+  - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, killzone_only: true, models: [Sweep, OTE]}
+  - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true, killzone_only: true, models: [OTE]}
 
 # Fallback, falls "timeframes" fehlt
 htf: 4h
@@ -40,12 +42,14 @@ active_hours:
 backtest:
   enabled: true
   max_days: 90                 # so viele Tage pro Coin/Timeframe maximal zurück testen
+  version: 2                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
   forward_bars: 1000           # wie lange ein Backtest-Trade höchstens verfolgt wird (Kerzen)
 
 strategy:
   swing_length: 3          # Kerzen links/rechts für Swing-Hoch/-Tief
   htf_swing_length: 3
   lookback: 60             # Wie viele LTF-Kerzen nach Setups durchsucht werden
+  tp1_rr: 1.5              # TP1 als Teilgewinn bei 1,5 R (danach SL auf Entry); die bisherigen Ziele werden TP2/TP3. null = aus
   min_rr: 2.0              # Mindest-Chance-Risiko-Verhältnis zu TP1
   min_score: 60            # Mindest-Score für Signale MIT dem HTF-Trend
   entry_mode: ce           # ce = 50% des FVG (Consequent Encroachment), edge = FVG-Kante

@@ -31,8 +31,23 @@ def _start_cursor(state) -> str:
     return day.isoformat()
 
 
+def check_reset(state: dict, cfg: dict) -> bool:
+    """Neue Strategie-Version (backtest.version in config.yaml)? Dann alte Backtest-Trades löschen und
+    von vorn testen – sonst lernt der Bot aus Trades mit alten Regeln."""
+    ver = cfg.get("backtest", {}).get("version", 1)
+    bt = state.setdefault("bt", {})
+    if bt.get("version", 1) == ver:
+        return False
+    state["history"] = [h for h in state.get("history", []) if not h.get("bt")]
+    state["bt"] = {"version": ver}
+    state["bt_night"] = {}
+    print(f"🔬 Backtest zurückgesetzt (Version {ver}) – testet mit den neuen Regeln von vorn.")
+    return True
+
+
 def next_unit(state: dict, cfg: dict):
     """Nächste Einheit (Coin, Timeframe) – die, die am wenigsten weit zurück ist."""
+    check_reset(state, cfg)
     bt = state.setdefault("bt", {})
     cur, done = bt.setdefault("cursor", {}), bt.setdefault("days", {})
     max_days = cfg.get("backtest", {}).get("max_days", 90)
@@ -63,10 +78,11 @@ def _simulate(s, df, i, cfg):
     end = min(len(df), i + cfg.get("backtest", {}).get("forward_bars", 1000))
     hi_a = (df["high"].values if long else -df["low"].values)
     lo_a = (df["low"].values if long else -df["high"].values)
+    M = sg * (s.miss_level or tps[0])
     for j in range(i, end):
         hi, lo = hi_a[j], lo_a[j]
         if stage == "wait":
-            if hi >= T[0]:
+            if hi >= M:
                 return "missed", 0.0, j, p
             if j - i >= max_age:
                 return "expired", 0.0, j, p
@@ -74,7 +90,7 @@ def _simulate(s, df, i, cfg):
                 stage = "active"
                 if lo <= S:
                     return "loss", -1.0, j, p
-                continue
+            continue
         stop = E if be else S
         if lo <= stop:
             return ("win", learner.realized_r(p), j, p) if be else ("loss", -1.0, j, p)
@@ -133,7 +149,10 @@ def run_unit(state: dict, cfg: dict, sym: str, tf: dict) -> dict:
                 res["missed"] += 1
     bt["cursor"][k] = day_start.isoformat()
     bt["days"][k] = bt["days"].get(k, 0) + 1
-    night = state.setdefault("bt_night", {"units": 0, "trades": 0, "wins": 0, "r": 0.0, "signals": 0})
+    night = state.get("bt_night") or {}
+    for f in ("units", "trades", "wins", "r", "signals"):
+        night.setdefault(f, 0)
+    state["bt_night"] = night
     night["units"] += 1
     for f in ("trades", "wins", "r", "signals"):
         night[f] += res[f]

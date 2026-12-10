@@ -29,6 +29,7 @@ def register(state: dict, sig, last_close: float, msg_id, cfg: dict):
         "symbol": sig.symbol, "long": long, "ltf": sig.ltf,
         "entry": float(sig.entry), "sl": float(sig.sl),
         "tps": [float(t) for t in (sig.tp1, sig.tp2, getattr(sig, "tp3", None)) if t],
+        "miss": float(getattr(sig, "miss_level", None) or sig.tp1),
         "stage": "active" if touched else "wait",
         # war der Kurs beim Signal schon nah an der Zone, ist das Signal selbst die Vorwarnung
         "near_sent": bool(touched or abs(last_close - sig.entry) <= near_dist),
@@ -80,9 +81,10 @@ def update(state: dict, symbol: str, cache: dict, fetch, cfg: dict, notifier):
             T = [t if long else -t for t in p["tps"]]
 
             if p["stage"] == "wait":
-                if hi >= T[0]:
+                miss = p.get("miss", p["tps"][0])
+                if hi >= (miss if long else -miss):
                     stats.log(state, "missed", p)
-                    msgs.append(f"⌛ {_head(p)}: <b>verpasst</b> – TP1 {_fmt(p['tps'][0])} erreicht, ohne dass der Entry kam.")
+                    msgs.append(f"⌛ {_head(p)}: <b>verpasst</b> – Ziel {_fmt(miss)} erreicht, ohne dass der Entry kam.")
                     done = True
                     break
                 if not p["near_sent"] and lo - E <= near_mult * risk:
