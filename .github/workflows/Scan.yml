@@ -2,26 +2,29 @@ name: SMC Agent
 
 on:
   schedule:
-    - cron: "*/15 * * * *"    # startet alle 15 Min. einen Lauf; läuft noch einer, wartet der neue und übernimmt nahtlos
+    - cron: "*/15 * * * *"    # Reserve: falls die Kette (siehe letzter Schritt) einmal abreißt, startet GitHub neu
   workflow_dispatch:           # manueller Start über den "Run workflow"-Knopf
     inputs:
       mode:
-        description: "scan = einmal scannen, loop = 55 Min. Dauerbetrieb, test = Telegram-Test, report = Lern-Bericht, daily = Tagesstatistik, backtest = 55 Min. Backtest"
+        description: "scan = einmal scannen, loop = Dauerbetrieb, test = Telegram-Test, report = Lern-Bericht, daily = Tagesstatistik, backtest = 55 Min. Backtest"
         type: choice
         default: scan
         options: [scan, loop, test, report, daily, backtest]
 
 permissions:
   contents: write
+  actions: write               # damit ein Lauf am Ende selbst den nächsten starten kann
 
 concurrency:
   group: smc-agent
-  cancel-in-progress: false    # nie einen laufenden Scan abbrechen
+  cancel-in-progress: false    # nie einen laufenden Scan abbrechen (es wartet höchstens ein Lauf)
 
 jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 62
+    env:
+      MODE: ${{ github.event_name == 'schedule' && 'loop' || inputs.mode || 'scan' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,7 +40,6 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          MODE: ${{ github.event_name == 'schedule' && 'loop' || inputs.mode || 'scan' }}
         run: |
           if [ "$MODE" = "test" ]; then python agent.py --test
           elif [ "$MODE" = "report" ]; then python agent.py --report
@@ -45,3 +47,10 @@ jobs:
           elif [ "$MODE" = "backtest" ]; then python agent.py --backtest --duration 55 --git
           elif [ "$MODE" = "loop" ]; then python agent.py --duration 55 --git
           else python agent.py --once --git; fi
+      # Lückenlos: nach einem Dauerlauf (oder Backtest) sofort den nächsten Dauerlauf starten,
+      # statt auf den oft verspäteten GitHub-Zeitplan zu warten. Abschalten: Actions → SMC Agent → "Disable workflow".
+      - name: Nächsten Lauf starten
+        if: ${{ !cancelled() && (env.MODE == 'loop' || env.MODE == 'backtest') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run Scan.yml --repo "${{ github.repository }}" --ref main -f mode=loop
