@@ -139,6 +139,8 @@ def main():
         notifier.send_text("✅ <b>SMC Agent</b> ist verbunden – Signale kommen hier an.")
         return
 
+    if args.git:
+        git_refresh()   # neuesten Stand holen (ein wartender GitHub-Lauf hat sonst eine alte state.json)
     state = load_state()
     if args.report:
         notifier.send_text(learner.report(state, cfg))
@@ -166,7 +168,7 @@ def main():
             if left > 5 * 60:
                 run_backtest_unit(cfg, state)
         if args.git:
-            git_sync()
+            git_sync(state)
         if args.once:
             break
         if args.duration and time.time() - start + interval > args.duration * 60:
@@ -180,7 +182,7 @@ def main():
             state["bt_night"] = {}
             save_state(state)
             if args.git:
-                git_sync()
+                git_sync(state)
 
 
 def run_backtest_unit(cfg: dict, state: dict):
@@ -199,16 +201,35 @@ def run_backtest_unit(cfg: dict, state: dict):
     save_state(state)
 
 
-def git_sync():
+def _git(*a):
+    return subprocess.run(["git", *a], cwd=BASE, capture_output=True, text=True)
+
+
+def git_refresh():
+    """Beim Start den aktuellen Stand von GitHub holen. Ein Lauf, der in der Warteschlange stand,
+    hat sonst die state.json von dem Zeitpunkt, als er angestoßen wurde (bis zu 1 Std. alt)."""
+    if _git("fetch", "origin", "main").returncode == 0:
+        _git("reset", "--hard", "FETCH_HEAD")
+        print("Aktueller Stand von GitHub geladen.")
+
+
+def git_sync(state: dict):
     """state.json sichern (offene Trades, Lern-Daten), nur wenn sich etwas geändert hat."""
-    run = lambda *a: subprocess.run(["git", *a], cwd=BASE, capture_output=True, text=True)
-    run("add", "state.json")
-    if run("diff", "--cached", "--quiet").returncode == 0:
+    _git("add", "state.json")
+    if _git("diff", "--cached", "--quiet").returncode == 0:
         return
-    run("commit", "-m", "Signale aktualisiert")
+    _git("commit", "-m", "Signale aktualisiert")
     for _ in range(3):
-        run("pull", "--rebase")
-        if run("push").returncode == 0:
+        _git("fetch", "origin", "main")
+        if _git("rebase", "FETCH_HEAD").returncode != 0:
+            # Konflikt bei state.json: es läuft immer nur ein Bot – sein Stand ist der aktuelle.
+            # Andere Dateien (z. B. neu hochgeladener Code) bleiben so, wie sie auf GitHub sind.
+            _git("rebase", "--abort")
+            _git("reset", "--hard", "FETCH_HEAD")
+            save_state(state)
+            _git("add", "state.json")
+            _git("commit", "-m", "Signale aktualisiert")
+        if _git("push", "origin", "HEAD:main").returncode == 0:
             return
         time.sleep(3)
     print("⚠️  state.json konnte nicht gepusht werden – nächster Versuch beim nächsten Scan.")

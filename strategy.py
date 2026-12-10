@@ -577,6 +577,118 @@ def _setup_ote(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
     return None
 
 
+def _setup_breaker(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
+    """Modell D – Breaker / Mitigation Block (ICT), nur auf den in bb_tfs genannten Charts (Standard 15m).
+    Bärisch (bullisch gespiegelt): Swing-Tief, danach Swing-Hoch, dann Close unter das Swing-Tief (MSS).
+    Höheres Hoch als das vorige (Liquidität geholt) = BREAKER, tieferes Hoch = MITIGATION.
+    Zone = letzte aufwärts schließende Kerze am Swing-Hoch (Körper). Entry beim Retest der Zone,
+    SL über dem Swing-Hoch. Ungültig, sobald ein Close die Zone durchbricht."""
+    s_cfg = cfg["strategy"]
+    if not s_cfg.get("bb_model", True) or tf_names[0] not in s_cfg.get("bb_tfs", ["15m"]):
+        return None
+    bull = direction == "bull"
+    last = len(df) - 1
+    a = smc.atr(df).values
+    o, h, l, c = (df[k].values for k in ("open", "high", "low", "close"))
+    aligned = htf_struct.trend == direction
+    if not aligned and not s_cfg.get("counter_trend", True):
+        return None
+    n = s_cfg.get("bb_swing_len", 5)
+    look = s_cfg.get("bb_candle_lookback", 6)
+    wicks = s_cfg.get("bb_use_wicks", False)
+    by_conf = {}
+    for sw in smc.find_swings(df, n):
+        by_conf.setdefault(sw.confirmed_at, []).append(sw)
+    # Zustand wie im TradingView-Indikator, Kerze für Kerze
+    sh1 = sh0 = sl1 = sl0 = None
+    sh_broken = sl_broken = True
+    blocks = []
+    for k in range(last + 1):
+        for sw in by_conf.get(k, []):
+            if sw.kind == "high":
+                sh0, sh1, sh_broken = sh1, sw, False
+            else:
+                sl0, sl1, sl_broken = sl1, sw, False
+        if not bull and not sl_broken and sl1 and sh1 and sh0 and c[k] < sl1.price and sh1.idx > sl1.idx:
+            sl_broken = True
+            for i in range(sh1.idx, max(-1, sh1.idx - look - 1), -1):
+                if c[i] > o[i]:
+                    blocks.append((k, i, sh1, sh1.price > sh0.price))
+                    break
+        if bull and not sh_broken and sh1 and sl1 and sl0 and c[k] > sh1.price and sl1.idx > sh1.idx:
+            sh_broken = True
+            for i in range(sl1.idx, max(-1, sl1.idx - look - 1), -1):
+                if c[i] < o[i]:
+                    blocks.append((k, i, sl1, sl1.price < sl0.price))
+                    break
+    for brk, ci, piv, breaker in reversed(blocks):
+        if brk < last - s_cfg["lookback"]:
+            break
+        top = h[ci] if wicks else max(o[ci], c[ci])
+        bot = l[ci] if wicks else min(o[ci], c[ci])
+        if any((c[k] < bot) if bull else (c[k] > top) for k in range(brk + 1, last + 1)):
+            continue  # Zone durchbrochen = ungültig
+        mid = (top + bot) / 2
+        entry = mid if s_cfg.get("bb_entry", "mid") == "mid" else (top if bull else bot)
+        buf = s_cfg["sl_buffer_atr"] * a[brk]
+        sl = piv.price - buf if bull else piv.price + buf
+        risk = abs(entry - sl)
+        if risk <= 0:
+            continue
+        touch = next((k for k in range(brk + 1, last + 1) if ((l[k] <= entry) if bull else (h[k] >= entry))), None)
+        if touch is not None and any((l[k] <= sl) if bull else (h[k] >= sl) for k in range(touch, last + 1)):
+            continue
+        leg = max(h[piv.idx:last + 1]) if bull else min(l[piv.idx:last + 1])
+        struct = smc.market_structure(df, s_cfg["swing_length"])
+        tps = _targets(df, struct, htf_struct, htf_fvgs, cfg, bull, entry, risk, leg, tf_names[1])
+        if not tps:
+            continue
+        tp1 = tps[0][0]
+        if touch is not None and (max(h[touch:]) >= tp1 if bull else min(l[touch:]) <= tp1):
+            continue
+        kind = "MSS" if smc.has_displacement(df, piv.idx, brk, direction, s_cfg.get("displacement_atr", 1.3)) else "CHoCH"
+        htf_poi = any(g.mitigated_at is None and g.direction == direction and g.bottom <= top and g.top >= bot
+                      for g in htf_fvgs)
+        kz = _in_killzone(df["time"].iloc[brk], s_cfg["killzones_utc"])
+        sd_c = _sd_hit(cfg, df, direction, top, bot, piv.idx)
+        counter = not aligned
+        if counter and not (breaker or htf_poi):
+            continue
+        score = 25 + (20 if aligned else 0) + (15 if breaker else 10) + (5 if kind == "MSS" else 0) \
+            + (10 if htf_poi else 0) + (5 if kz else 0) + ((10 if sd_c == tf_names[1] else 7) if sd_c else 0)
+        if score < (s_cfg.get("counter_min_score", 55) if counter else s_cfg["min_score"]) - s_cfg.get("_slack", 0):
+            continue
+        name = "Breaker" if breaker else "Mitigation"
+        word = "bullisch" if bull else "bärisch"
+        reasons = [f"HTF-Bias ({tf_names[1]}) {word}" if aligned
+                   else f"⚠️ Gegen den HTF-Bias ({tf_names[1]} {'bärisch' if bull else 'bullisch'})",
+                   f"{name} Block {word}: " + ("Liquidität am vorigen Swing geholt, dann " if breaker
+                                               else "Failure Swing (kein neues Extrem), dann ") + f"{kind}",
+                   f"Zone {bot:.6g} – {top:.6g}, Entry {'Mitte' if entry == mid else 'Kante'} {entry:.6g}",
+                   f"SL hinter dem Swing-{'Tief' if bull else 'Hoch'} {piv.price:.6g}"]
+        if htf_poi:
+            reasons.append(f"Zone liegt in einem {tf_names[1]}-FVG")
+        if sd_c:
+            reasons.append(f"Zone in frischer {'Demand' if bull else 'Supply'}-Zone ({sd_c})")
+        if kz:
+            reasons.append("Strukturbruch in einer Killzone (London/NY)")
+        feats = {"modell": name, "tf": tf_names[0], "trend": "gegen" if counter else "mit", "struktur": kind,
+                 "htf_fvg": bool(htf_poi), "killzone": bool(kz), "sd_zone": sd_c or "keine",
+                 "symbol": symbol, "richtung": "LONG" if bull else "SHORT"}
+        t0 = df["time"].iloc[brk]
+        return Signal(
+            symbol=symbol, direction="LONG" if bull else "SHORT",
+            status="ENTRY ERREICHT" if touch is not None else "LIMIT",
+            entry=entry, sl=sl, tp1=tp1, tp2=tps[1][0] if len(tps) > 1 else None,
+            tp3=tps[2][0] if len(tps) > 2 else None, tp_src=[x[1] for x in tps],
+            rr=round(abs(tp1 - entry) / risk, 2), score=min(score, 100),
+            htf_bias=htf_struct.trend, ltf=tf_names[0], htf=tf_names[1],
+            trend_mode="GEGEN TREND" if counter else "MIT TREND", structure=kind, model=f"{name} Block",
+            reasons=reasons, sweep_time=t0, features=feats, key=f"{symbol}|{direction}|B|{t0.isoformat()}",
+        )
+    return None
+
+
 def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, tf: dict | None = None,
             learn: dict | None = None) -> list[Signal]:
     """tf = ein Eintrag aus cfg["timeframes"] (ltf, htf, optional min_score / counter_min_score / only_limit).
@@ -606,7 +718,11 @@ def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, 
         if s_cfg.get("retrace_model", True):
             cands.append(_setup_retrace(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands.append(_setup_ote(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
+        cands.append(_setup_breaker(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands = [x for x in cands if x and not (tf.get("only_limit") and x.status != "LIMIT")]
+        if tf.get("models"):  # nur die für diesen Timeframe freigegebenen Modelle
+            allow = {m.lower() for m in tf["models"]}
+            cands = [x for x in cands if x.features.get("modell", "").lower() in allow]
         final = []
         atr_last = float(smc.atr(ltf_df).values[-1])
         for x in cands:

@@ -17,9 +17,12 @@ symbols:
 # Optional pro Zeile: min_score / counter_min_score (strenger) und
 # only_limit: true = nur Setups schicken, deren Entry noch NICHT erreicht ist
 timeframes:
-  - {ltf: 15m, htf: 4h}
-  - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true}
-  - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true}
+# models = welche Modelle auf diesem Timeframe erlaubt sind (Sweep, Retracement, OTE, Breaker, Mitigation).
+# Abgeschaltet wurde je Modell der schlechteste Timeframe aus dem 30-Tage-Test (09.11.–09.12., BTC+XRP):
+#   Sweep auf 1m (−11,9 R) · Retracement auf 5m (−41,4 R) · OTE auf 15m (−1,5 R) · Breaker/Mitigation nur 15m
+  - {ltf: 15m, htf: 4h,  models: [Sweep, Retracement, Breaker, Mitigation]}
+  - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, models: [Sweep, OTE]}
+  - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true, models: [Retracement, OTE]}
 
 # Fallback, falls "timeframes" fehlt
 htf: 4h
@@ -72,6 +75,13 @@ strategy:
   ote_zone: [0.62, 0.79]       # OTE-Zone (Retracement des Impulses)
   ote_entry: 0.705             # Entry am Sweet Spot (0.62 = früher/öfter gefüllt, 0.79 = tiefer/besseres CRV)
   ote_min_impulse_atr: 2.0     # Mindestgröße des Impulses
+  # --- Modell D: Breaker / Mitigation Block (ICT) ---
+  bb_model: true
+  bb_tfs: [15m]                # nur auf diesen Setup-Charts
+  bb_swing_len: 5              # Swing-Länge (Pivot links/rechts) wie im Indikator
+  bb_candle_lookback: 6        # Kerzensuche am Swing
+  bb_use_wicks: false          # Zone nur Körper (true = inkl. Dochte)
+  bb_entry: mid                # mid = Mitte der Zone, edge = nahe Kante
   # --- Supply & Demand (Base + starker Abflug) ---
   supply_demand: true          # frische S/D-Zonen als Konfluenz (+7, auf HTF +10) und gegenläufige als Ziele
   sd_depart_atr: 1.3           # Abflug-Kerze: Körper >= x ATR
