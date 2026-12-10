@@ -6,10 +6,10 @@ on:
   workflow_dispatch:           # manueller Start über den "Run workflow"-Knopf
     inputs:
       mode:
-        description: "scan = einmal scannen, loop = 55 Min. Dauerbetrieb, test = Telegram-Test, report = Lern-Bericht, daily = Tagesstatistik"
+        description: "scan = einmal scannen, loop = 55 Min. Dauerbetrieb, test = Telegram-Test, report = Lern-Bericht, daily = Tagesstatistik, backtest = 55 Min. Backtest"
         type: choice
         default: scan
-        options: [scan, loop, test, report, daily]
+        options: [scan, loop, test, report, daily, backtest]
 
 permissions:
   contents: write
@@ -42,5 +42,6 @@ jobs:
           if [ "$MODE" = "test" ]; then python agent.py --test
           elif [ "$MODE" = "report" ]; then python agent.py --report
           elif [ "$MODE" = "daily" ]; then python agent.py --daily
+          elif [ "$MODE" = "backtest" ]; then python agent.py --backtest --duration 55 --git
           elif [ "$MODE" = "loop" ]; then python agent.py --duration 55 --git
           else python agent.py --once --git; fi
