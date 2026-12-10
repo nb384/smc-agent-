@@ -282,7 +282,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-09T18:15:08.741777+00:00",
-      "last_ts": "2026-12-10T08:49:00+00:00"
+      "last_ts": "2026-12-10T08:50:00+00:00"
     },
     "15m|XRPUSDT|bull|O|2026-12-09T06:45:00+00:00": {
       "symbol": "XRPUSDT",
@@ -314,45 +314,10 @@
         "richtung": "LONG"
       },
       "created": "2026-12-09T20:45:12.432182+00:00",
-      "last_ts": "2026-12-10T08:49:00+00:00"
-    },
-    "15m|XRPUSDT|bear|R|2026-12-09T22:30:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": false,
-      "ltf": "15m",
-      "entry": 0.8147,
-      "sl": 0.8197859890171638,
-      "tps": [
-        0.799,
-        0.7981,
-        0.7973
-      ],
-      "stage": "active",
-      "near_sent": true,
-      "hits": 1,
-      "be": true,
-      "msg_id": 474,
-      "features": {
-        "modell": "Retracement",
-        "tf": "15m",
-        "trend": "gegen",
-        "struktur": "BOS",
-        "zone": "OB",
-        "sweep": true,
-        "htf_fvg": false,
-        "killzone": false,
-        "discount": true,
-        "starker_impuls": false,
-        "sd_zone": "keine",
-        "ote": false,
-        "symbol": "XRPUSDT",
-        "richtung": "SHORT"
-      },
-      "created": "2026-12-10T02:30:32.849691+00:00",
-      "last_ts": "2026-12-10T08:49:00+00:00"
+      "last_ts": "2026-12-10T08:50:00+00:00"
     }
   },
-  "closed_total": 86,
+  "closed_total": 87,
   "history": [
     {
       "f": {},
@@ -2038,6 +2003,27 @@
       "outcome": "loss",
       "r": -1.0,
       "closed": "2026-12-10T08:36:27.819698+00:00"
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "gegen",
+        "struktur": "BOS",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": false,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 3.26,
+      "closed": "2026-12-10T08:51:27.726180+00:00"
     }
   ],
   "last_report_n": 78,
