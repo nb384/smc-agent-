@@ -19,10 +19,10 @@ symbols:
 timeframes:
 # models = welche Modelle auf diesem Timeframe erlaubt sind (Sweep, Retracement, OTE, Breaker, Mitigation).
 # Abgeschaltet wurde je Modell der schlechteste Timeframe aus dem 30-Tage-Test (09.11.–09.12., BTC+XRP):
-#   Sweep auf 1m (−11,9 R) · Retracement auf 5m (−41,4 R) · OTE auf 15m (−1,5 R) · Breaker/Mitigation nur 15m
+#   Sweep auf 1m (−11,9 R) · Retracement auf 5m (−41,4 R) und 1m (−13,0 R) · OTE auf 15m (−1,5 R) · Breaker/Mitigation nur 15m
   - {ltf: 15m, htf: 4h,  models: [Sweep, Retracement, Breaker, Mitigation]}
   - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, models: [Sweep, OTE]}
-  - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true, models: [Retracement, OTE]}
+  - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true, models: [OTE]}
 
 # Fallback, falls "timeframes" fehlt
 htf: 4h
