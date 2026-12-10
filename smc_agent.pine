@@ -1,8 +1,9 @@
 //@version=6
-// SMC Agent v4.8 – Marktstruktur (HH/HL/LH/LL, BOS, CHoCH, MSS), FVG, Order Blocks, EQH/EQL
+// SMC Agent v4.9 – Marktstruktur (HH/HL/LH/LL, BOS, CHoCH, MSS), FVG, Order Blocks, EQH/EQL
 // + Modell A: Liquidity Sweep → CHoCH/MSS/BOS → FVG-Entry (Price-Action-Bestätigung)
 // + Modell B: Impuls mit Strukturbruch → Rücklauf in den Order Block am Ursprung (Entry an der Zonen-Kante)
-indicator("SMC Agent v4.8 – Struktur · FVG · OB · Setups", shorttitle = "SMC Agent v4.8", overlay = true,
+// + Modell C: OTE · Modell D: Breaker / Mitigation Block · TP1 als Teilgewinn bei 1,5 R (wie der Bot)
+indicator("SMC Agent v4.9 – Struktur · FVG · OB · Setups", shorttitle = "SMC Agent v4.9", overlay = true,
      max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500)
 
 // ═════════════ Einstellungen ═════════════
@@ -22,13 +23,13 @@ string entryMode  = input.string("CE (50 %)", "Entry im FVG", options = ["CE (50
 float  minRR      = input.float(2.0, "Min. CRV zu TP1", minval = 0.5, step = 0.1, group = G2)
 float  slBuf      = input.float(0.15, "SL-Puffer (× ATR)", minval = 0, step = 0.05, group = G2)
 float  fvgMin     = input.float(0.1, "Min. FVG-Größe (× ATR)", minval = 0, step = 0.05, group = G2)
-bool   scoreAuto  = input.bool(true, "Min. Score wie der Bot (15m: 60/55 · 5m: 65/60 · 1m: 70/65)", group = G2)
+bool   scoreAuto  = input.bool(true, "Wie der Bot: Score, Modelle & Killzone je Timeframe (15m: ab 70 · 5m/1m: nur Killzone)", group = G2)
 int    minScoreIn = input.int(60, "Min. Score MIT Trend (wenn nicht automatisch)", minval = 0, maxval = 100, group = G2)
 bool   counterOn  = input.bool(true, "Gegen-Trend-Setups erlauben", group = G2)
 int    counterIn  = input.int(55, "Min. Score GEGEN Trend (wenn nicht automatisch)", minval = 0, maxval = 100, group = G2)
 int    tfSec      = timeframe.in_seconds()
-int    minScore   = not scoreAuto ? minScoreIn : tfSec <= 60 ? 70 : tfSec <= 300 ? 65 : 60
-int    counterMin = not scoreAuto ? counterIn : tfSec <= 60 ? 65 : tfSec <= 300 ? 60 : 55
+int    minScore   = not scoreAuto ? minScoreIn : tfSec <= 60 ? 70 : tfSec <= 300 ? 65 : 70
+int    counterMin = not scoreAuto ? counterIn : tfSec <= 60 ? 65 : tfSec <= 300 ? 60 : 70
 bool   counterPA  = input.bool(true, "Gegen-Trend nur mit Price Action (Pin Bar / Engulfing)", group = G2)
 int    maxAge     = input.int(100, "Setup verfällt nach (Kerzen)", minval = 5, group = G2)
 bool   retrOn     = input.bool(true, "Modell B: Retracement in OB am Impuls-Ursprung", group = G2)
@@ -47,6 +48,16 @@ float  retrImp    = input.float(3.0, "Modell B: min. Impuls (× ATR)", minval = 
 int    retrMax    = input.int(16, "Modell B: Impuls max. Kerzen ab Ursprung", minval = 2, group = G2)
 bool   diagOn     = input.bool(false, "Modell B: Diagnose-Labels (zeigt, warum kein Setup kam)", group = G2)
 bool   retrPoi    = input.bool(false, "Modell B: nur aus POI (HTF-FVG oder Sweep am Ursprung)", group = G2)
+float  tp1RR      = input.float(1.5, "TP1 als Teilgewinn bei x R (danach SL auf Entry, 0 = aus)", minval = 0, step = 0.25, group = G2)
+bool   bbOn       = input.bool(true, "Modell D: Breaker / Mitigation Block", group = G2)
+int    bbLen      = input.int(5, "Modell D: Swing-Länge", minval = 2, group = G2)
+int    bbLook     = input.int(6, "Modell D: Kerzensuche am Swing", minval = 1, maxval = 20, group = G2)
+// Wie der Bot (Test 60 Tage): 15m Sweep/Retracement/Breaker/Mitigation · 5m Sweep/OTE · 1m nur OTE
+bool   useA   = not scoreAuto or tfSec > 60
+bool   useB   = retrOn and (not scoreAuto or tfSec > 300)
+bool   useC   = oteOn and (not scoreAuto or tfSec <= 300)
+bool   useD   = bbOn and (not scoreAuto or tfSec > 300)
+bool   kzOnly = scoreAuto and tfSec <= 300
 
 string G3 = "Killzones (UTC)"
 string kzLon = input.session("0700-1000", "London", group = G3)
@@ -525,7 +536,16 @@ pickTP(int dir, array<float> liq, float leg, float e, float risk, float fibRng =
                 if t - t2 > 0.1 * atr
                     t3 := t
                     s3 := sr.get(i)
-    [t1, t2, t3, s1, s2, s3]
+    // TP1 als Teilgewinn (tp1RR); die bisherigen Ziele werden TP2/TP3. tM = ursprüngliches TP1 ("verpasst"-Grenze)
+    float tM = t1
+    if tp1RR > 0 and not na(t1) and t1 > e + tp1RR * risk * 1.05
+        t3 := t2
+        s3 := s2
+        t2 := t1
+        s2 := s1
+        t1 := e + tp1RR * risk
+        s1 := "Teilgewinn " + str.tostring(tp1RR) + " R"
+    [t1, t2, t3, s1, s2, s3, tM]
 
 // ═════════════ Setup-Logik ═════════════
 // Eine Funktion für beide Richtungen: Short wird als gespiegelter Long berechnet
@@ -559,6 +579,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
     var float aE      = na
     var float aSL     = na
     var float aTP     = na
+    var float aMiss   = na
     var Setup aSet    = na
     var int   lastSwp = na
     // Modell B (Retracement): Kandidat = frisches Swing-Tief, Zone = OB am Ursprung nach Impuls
@@ -625,7 +646,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                     aSet.lbs.push(label.new(bar_index, dir * aTP, "✓ TP1", style = dir == 1 ? label.style_label_down : label.style_label_up,
                          color = color.new(color.green, 20), textcolor = color.white, size = size.tiny))
                 alert((dir == 1 ? "LONG " : "SHORT ") + syminfo.ticker + ": TP1 erreicht", alert.freq_once_per_bar_close)
-            else if not touched and h >= aTP
+            else if not touched and h >= aMiss
                 act := false
                 if histMode == "Nur offene"
                     delSetup(aSet)
@@ -695,7 +716,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
     if not na(brkBar) and not na(swpBar) and (hasF or bar_index >= brkBar + 2)
         bool aligned = htfTrend == dir
         bool pa      = paPin or paEng
-        bool allowed = aligned or (counterOn and brkK != "BOS" and (pa or not counterPA))
+        bool allowed = useA and (not kzOnly or swpKz) and (aligned or (counterOn and brkK != "BOS" and (pa or not counterPA)))
         if allowed
             int   len   = bar_index - swpBar
             float lo    = l
@@ -723,8 +744,8 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                 float sl = lo - slBuf * atr[len]
                 if e > sl and l > sl
                     float risk = e - sl
-                    [tp1, tp2, tp3, s1, s2, s3] = pickTP(dir, pool, legHi, e, risk)
-                    if not na(tp1) and h < tp1
+                    [tp1, tp2, tp3, s1, s2, s3, tM] = pickTP(dir, pool, legHi, e, risk)
+                    if not na(tp1) and h < tM
                         // ---- Scoring (0–100), identisch zum Python-Agenten ----
                         bool  obConf = hasF and hasOb and obB <= fTop and obT >= fBot
                         float mid    = (htfHi + htfLo) / 2
@@ -747,6 +768,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                             aE      := e
                             aSL     := sl
                             aTP     := tp1
+                            aMiss   := tM
                             float zT = hasF ? fTop : obT
                             float zB = hasF ? fBot : obB
                             int   zX = hasF ? fBar - 1 : bar_index - obOff
@@ -761,7 +783,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
 
     // ── Modell B: Impuls vom Swing-Tief (mit FVG) → Rücklauf in den OB am Ursprung ──
     // Kein Strukturbruch nötig – BOS / CHoCH / MSS geben nur Bonuspunkte.
-    if retrOn and not na(pl)
+    if useB and not na(pl)
         int pOff = swingLen
         // Sweep am Ursprung: früheres Swing-Tief (≤ 50 Kerzen) unterschritten, Close bis 2 Kerzen danach wieder darüber
         bool sw = false
@@ -781,7 +803,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
             lowP.shift()
             lowB.shift()
 
-    if retrOn and not na(cOrgB)
+    if useB and not na(cOrgB)
         int oOff = bar_index - cOrgB
         if oOff > retrMax or l < cOrg
             if oOff > retrMax and cBest >= 0.6 * retrImp
@@ -837,7 +859,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                     diagLbl(dir, cOrgB, cOrg, "B-Zone · Impuls " + str.tostring((mx - cOrg) / a0, "#.#") + "× ATR")
                     cOrgB := na
 
-    if retrOn and not na(rBrk) and bar_index > rBrk
+    if useB and not na(rBrk) and bar_index > rBrk
         if h > rLeg
             rLeg  := h
             rLegB := bar_index
@@ -860,6 +882,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
             string zK  = ""
             string zN  = ""
             float  tp1 = na
+            float  tM  = na
             float  tp2 = na
             float  tp3 = na
             string s1  = ""
@@ -890,7 +913,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                         else
                             zN  := "FVG gewählt (" + str.tostring(conf) + " Bestätigungen), Alternativ OB-Kante " + fmt(dir * rTop)
                     if okF
-                        [a1, a2, a3, b1, b2, b3] = pickTP(dir, pool, rLeg, ef, ef - slR)
+                        [a1, a2, a3, b1, b2, b3, aM] = pickTP(dir, pool, rLeg, ef, ef - slR)
                         if not na(a1)
                             eR  := ef
                             zT  := ft
@@ -898,6 +921,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                             zX  := rFX.get(i)
                             zK  := "FVG"
                             tp1 := a1
+                            tM  := aM
                             tp2 := a2
                             tp3 := a3
                             s1  := b1
@@ -906,13 +930,14 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                             break
             if na(eR) and retrZone != "Nur FVG"
                 float eo = retrEntry == "Zonen-Kante" ? rTop : (rTop + rBot) / 2
-                [a1, a2, a3, b1, b2, b3] = pickTP(dir, pool, rLeg, eo, eo - slR)
+                [a1, a2, a3, b1, b2, b3, aM] = pickTP(dir, pool, rLeg, eo, eo - slR)
                 eR  := eo
                 zT  := rTop
                 zB  := rBot
                 zX  := rObB
                 zK  := "OB"
                 tp1 := a1
+                tM  := aM
                 tp2 := a2
                 tp3 := a3
                 s1  := b1
@@ -928,7 +953,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                 bool  fresh   = not (act and aBar >= rBrk)
                 string rej    = na(eR) ? "keine passende FVG-Zone" : riskR <= 0 ? "ungültige Zone"
                      : not okTrend ? (htfTrend == 0 ? "HTF neutral" : "gegen HTF-Trend") + " ohne Sweep/HTF-FVG"
-                     : not okPoi ? "nicht aus POI (Einstellung)" : not fresh ? "anderes Setup aktiv" : ""
+                     : not okPoi ? "nicht aus POI (Einstellung)" : kzOnly and not rKz ? "nicht in Killzone" : not fresh ? "anderes Setup aktiv" : ""
                 if rej != ""
                     diagLbl(dir, bar_index, l, "B ✕ " + rej)
                 else
@@ -957,6 +982,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                         aE      := eR
                         aSL     := slR
                         aTP     := tp1
+                        aMiss   := tM
                         string why = (aligned ? "HTF-Bias, " : "GEGEN HTF-Bias, ") + "Impuls " + str.tostring(impX, "#.#") + "× ATR + FVG"
                              + (rKind == "Displacement" ? "" : ", " + rKind) + (zK == "FVG" ? ", Entry im FVG (OB schützt SL)" : ", Entry am Order Block")
                              + (poi ? ", in HTF-FVG" : "") + (rSwp ? ", Sweep am Ursprung" : "")
@@ -971,7 +997,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
         rMinL := math.min(rMinL, l)
 
     // ── Modell C: OTE – Impuls mit Strukturbruch → Rücklauf in Fib 62–79 %, SL hinter dem Ursprung ──
-    if oteOn and brkNow
+    if useC and brkNow
         int n3 = math.min(bar_index - brkFrom, 100)
         int og = 0
         for k = 0 to n3
@@ -1021,8 +1047,10 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                     diagLbl(dir, bar_index, l, "C ✕ Impuls zu klein")
                 else if not okTrend
                     diagLbl(dir, bar_index, l, "C ✕ gegen HTF-Trend ohne Sweep/HTF-FVG")
+                else if kzOnly and not oKz
+                    diagLbl(dir, bar_index, l, "C ✕ nicht in Killzone")
                 else if fresh
-                    [tp1, tp2, tp3, s1, s2, s3] = pickTP(dir, pool, oH, eO, eO - slO, rngO)
+                    [tp1, tp2, tp3, s1, s2, s3, tM] = pickTP(dir, pool, oH, eO, eO - slO, rngO)
                     int score = 20 + (aligned ? 20 : 0) + (oKnd == "MSS" ? 15 : oKnd == "CHoCH" ? 12 : 10)
                          + (fvgIn ? 10 : 0) + (poi ? 10 : 0) + (oSwp ? 8 : 0) + (oKz ? 5 : 0)
                          + (sdC == "HTF" ? 10 : sdC == "LTF" ? 7 : 0)
@@ -1043,12 +1071,86 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                         aE      := eO
                         aSL     := slO
                         aTP     := tp1
+                        aMiss   := tM
                         string why = (aligned ? "HTF-Bias, " : "GEGEN HTF-Bias, ") + oKnd + ", OTE "
                              + str.tostring(oteLo * 100, "#") + "–" + str.tostring(oteHi * 100, "#") + " % (Entry "
                              + str.tostring(oteEnt * 100, "#.#") + " %)" + (fvgIn ? ", FVG in OTE" : "")
                              + (poi ? ", in HTF-FVG" : "") + (oSwp ? ", Sweep am Ursprung" : "") + (oKz ? ", Killzone" : "")
                              + (sdC == "" ? "" : ", in " + (sdC == "HTF" ? htfName + " " : "") + (dir == 1 ? "Demand" : "Supply"))
                         aSet := emitSetup(dir, "OTE", aligned, oKnd, score, eO, slO, tp1, tp2, tp3, s1, s2, s3, zTo, zBo, oLB, why)
+
+    // ── Modell D: Breaker / Mitigation Block – Swing-Tief, Swing-Hoch danach, Close über das Swing-Hoch ──
+    // (gespiegelt; bärisch analog). Tieferes Tief als das vorige = BREAKER (Liquidität geholt), sonst MITIGATION.
+    // Zone = letzte Gegenkerze am Swing-Tief (Körper), Entry Mitte der Zone, SL unter dem Swing-Tief.
+    var float dSh1 = na
+    var int   dSh1B = na
+    var float dSl1 = na
+    var float dSl0 = na
+    var int   dSl1B = na
+    var bool  dBroken = true
+    float dph = ta.pivothigh(h, bbLen, bbLen)
+    float dpl = ta.pivotlow(l, bbLen, bbLen)
+    if not na(dph)
+        dSh1    := dph
+        dSh1B   := bar_index - bbLen
+        dBroken := false
+    if not na(dpl)
+        dSl0  := dSl1
+        dSl1  := dpl
+        dSl1B := bar_index - bbLen
+    if useD and not dBroken and not na(dSh1) and not na(dSl1) and not na(dSl0) and dSl1B > dSh1B and c > dSh1
+        dBroken := true
+        int dBase  = bar_index - dSl1B
+        int dFound = -1
+        for di = 0 to bbLook
+            int dk = dBase + di
+            if dk > 100
+                break
+            if c[dk] < o[dk]
+                dFound := dk
+                break
+        if dFound >= 0
+            float dTop  = math.max(o[dFound], c[dFound])
+            float dBot  = math.min(o[dFound], c[dFound])
+            float eD    = (dTop + dBot) / 2
+            float slD   = dSl1 - slBuf * atr
+            float legD  = h
+            for dj = 0 to math.min(dBase, 100)
+                legD := math.max(legD, h[dj])
+            bool  isBrk   = dSl1 < dSl0
+            bool  aligned = htfTrend == dir
+            bool  poi     = not na(hT) and dBot <= hT and dTop >= hB
+            bool  mssD    = dispSince(dSl1B, dir)
+            string sdD    = sdHit(dir, dTop, dBot, dSl1B)
+            bool  okTrend = aligned or (counterOn and (isBrk or poi))
+            if eD > slD and okTrend and not (kzOnly and not kzNow)
+                [tp1, tp2, tp3, s1, s2, s3, tM] = pickTP(dir, pool, legD, eD, eD - slD)
+                int score = 25 + (aligned ? 20 : 0) + (isBrk ? 15 : 10) + (mssD ? 5 : 0) + (poi ? 10 : 0) + (kzNow ? 5 : 0)
+                     + (sdD == "HTF" ? 10 : sdD == "LTF" ? 7 : 0)
+                int need = aligned ? minScore : counterMin
+                if na(tp1)
+                    diagLbl(dir, bar_index, l, "D ✕ kein Ziel mit CRV ≥ " + str.tostring(minRR))
+                else if score < need
+                    diagLbl(dir, bar_index, l, "D ✕ Score " + str.tostring(score) + " < " + str.tostring(need))
+                else
+                    if not na(aSet)
+                        if histMode == "Nur offene" or histMode == "Letztes je Richtung"
+                            delSetup(aSet)
+                        else if act and not na(aSet.main)
+                            aSet.main.set_text(aSet.main.get_text() + "\n(ersetzt)")
+                    string nmD = isBrk ? "Breaker Block" : "Mitigation Block"
+                    act     := true
+                    touched := l <= eD
+                    aBar    := bar_index
+                    aE      := eD
+                    aSL     := slD
+                    aTP     := tp1
+                    aMiss   := tM
+                    string why = (aligned ? "HTF-Bias, " : "GEGEN HTF-Bias, ") + nmD
+                         + (isBrk ? " (Liquidität geholt)" : " (Failure Swing)") + ", " + (mssD ? "MSS" : "CHoCH")
+                         + (poi ? ", in HTF-FVG" : "") + (kzNow ? ", Killzone" : "")
+                         + (sdD == "" ? "" : ", in " + (sdD == "HTF" ? htfName + " " : "") + (dir == 1 ? "Demand" : "Supply"))
+                    aSet := emitSetup(dir, nmD, aligned, mssD ? "MSS" : "CHoCH", score, eD, slD, tp1, tp2, tp3, s1, s2, s3, dTop, dBot, bar_index - dFound, why)
 
     [act, touched]
 
@@ -1074,4 +1176,5 @@ if showTable and barstate.islast
     table.cell(tb, 0, 4, "Gegen-Trend", text_color = color.white, text_size = size.small)
     table.cell(tb, 1, 4, counterOn ? "an (ab " + str.tostring(counterMin) + ")" : "aus", text_color = color.orange, text_size = size.small)
     table.cell(tb, 0, 5, "Modelle", text_color = color.white, text_size = size.small)
-    table.cell(tb, 1, 5, "Sweep" + (retrOn ? " + Retracement" : "") + (oteOn ? " + OTE" : ""), text_color = color.white, text_size = size.small)
+    string mdl = (useA ? "Sweep " : "") + (useB ? "Retr. " : "") + (useC ? "OTE " : "") + (useD ? "Breaker/Mitig. " : "") + (kzOnly ? "· nur Killzone" : "")
+    table.cell(tb, 1, 5, mdl, text_color = color.white, text_size = size.small)
