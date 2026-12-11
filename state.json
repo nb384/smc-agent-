@@ -316,7 +316,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T02:37:00+00:00"
+      "last_ts": "2026-12-11T02:38:00+00:00"
     }
   },
   "closed_total": 97,
@@ -13086,6 +13086,25 @@
       "r": 0.5,
       "closed": "2026-10-18T09:30:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "zone": "FVG",
+        "price_action": true,
+        "equal_level": true,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 2.02,
+      "closed": "2026-10-17T12:15:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 89,
@@ -13621,7 +13640,7 @@
       "BTCUSDT|5m": "2026-10-17T00:00:00+00:00",
       "BTCUSDT|1m": "2026-10-17T00:00:00+00:00",
       "XRPUSDT|15m": "2026-10-17T00:00:00+00:00",
-      "XRPUSDT|5m": "2026-10-18T00:00:00+00:00",
+      "XRPUSDT|5m": "2026-10-17T00:00:00+00:00",
       "XRPUSDT|1m": "2026-10-18T00:00:00+00:00"
     },
     "days": {
@@ -13629,15 +13648,15 @@
       "BTCUSDT|5m": 52,
       "BTCUSDT|1m": 52,
       "XRPUSDT|15m": 52,
-      "XRPUSDT|5m": 51,
+      "XRPUSDT|5m": 52,
       "XRPUSDT|1m": 51
     }
   },
   "bt_night": {
-    "units": 310,
-    "trades": 541,
-    "wins": 229,
-    "r": 26.86863199422809,
-    "signals": 1191
+    "units": 311,
+    "trades": 542,
+    "wins": 230,
+    "r": 28.886485045476885,
+    "signals": 1193
   }
 }
