@@ -316,7 +316,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T02:11:00+00:00"
+      "last_ts": "2026-12-11T02:12:00+00:00"
     }
   },
   "closed_total": 97,
@@ -12117,6 +12117,44 @@
       "r": -1.0,
       "closed": "2026-10-21T23:45:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "fvg_in_ote": true,
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 0.5,
+      "closed": "2026-10-21T10:15:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "fvg_in_ote": true,
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-21T13:34:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 89,
@@ -12650,7 +12688,7 @@
     "cursor": {
       "BTCUSDT|15m": "2026-10-21T00:00:00+00:00",
       "BTCUSDT|5m": "2026-10-21T00:00:00+00:00",
-      "BTCUSDT|1m": "2026-10-22T00:00:00+00:00",
+      "BTCUSDT|1m": "2026-10-21T00:00:00+00:00",
       "XRPUSDT|15m": "2026-10-22T00:00:00+00:00",
       "XRPUSDT|5m": "2026-10-22T00:00:00+00:00",
       "XRPUSDT|1m": "2026-10-22T00:00:00+00:00"
@@ -12658,17 +12696,17 @@
     "days": {
       "BTCUSDT|15m": 48,
       "BTCUSDT|5m": 48,
-      "BTCUSDT|1m": 47,
+      "BTCUSDT|1m": 48,
       "XRPUSDT|15m": 47,
       "XRPUSDT|5m": 47,
       "XRPUSDT|1m": 47
     }
   },
   "bt_night": {
-    "units": 284,
-    "trades": 493,
-    "wins": 209,
-    "r": 24.958305822897795,
-    "signals": 1090
+    "units": 285,
+    "trades": 495,
+    "wins": 210,
+    "r": 24.458305822897795,
+    "signals": 1096
   }
 }
