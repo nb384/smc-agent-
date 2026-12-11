@@ -299,8 +299,8 @@
       ],
       "stage": "active",
       "near_sent": true,
-      "hits": 0,
-      "be": false,
+      "hits": 1,
+      "be": true,
       "msg_id": 609,
       "features": {
         "modell": "Sweep",
@@ -316,7 +316,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T02:59:00+00:00"
+      "last_ts": "2026-12-11T03:00:00+00:00"
     }
   },
   "closed_total": 97,
@@ -13676,6 +13676,44 @@
       "r": 2.01,
       "closed": "2026-10-14T14:00:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "fvg_in_ote": true,
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-14T08:45:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "price_action": false,
+        "equal_level": true,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-14T12:30:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 89,
@@ -14211,7 +14249,7 @@
       "BTCUSDT|5m": "2026-10-14T00:00:00+00:00",
       "BTCUSDT|1m": "2026-10-14T00:00:00+00:00",
       "XRPUSDT|15m": "2026-10-14T00:00:00+00:00",
-      "XRPUSDT|5m": "2026-10-15T00:00:00+00:00",
+      "XRPUSDT|5m": "2026-10-14T00:00:00+00:00",
       "XRPUSDT|1m": "2026-10-15T00:00:00+00:00"
     },
     "days": {
@@ -14219,15 +14257,15 @@
       "BTCUSDT|5m": 55,
       "BTCUSDT|1m": 55,
       "XRPUSDT|15m": 55,
-      "XRPUSDT|5m": 54,
+      "XRPUSDT|5m": 55,
       "XRPUSDT|1m": 54
     }
   },
   "bt_night": {
-    "units": 328,
-    "trades": 570,
+    "units": 329,
+    "trades": 572,
     "wins": 238,
-    "r": 25.582787128958728,
-    "signals": 1270
+    "r": 23.582787128958728,
+    "signals": 1274
   }
 }
