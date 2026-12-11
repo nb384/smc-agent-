@@ -316,7 +316,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T02:01:00+00:00"
+      "last_ts": "2026-12-11T02:02:00+00:00"
     }
   },
   "closed_total": 97,
@@ -11846,6 +11846,44 @@
       "r": 2.17,
       "closed": "2026-10-23T22:45:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "price_action": true,
+        "equal_level": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 0.5,
+      "closed": "2026-10-23T14:00:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "zone": "FVG",
+        "price_action": true,
+        "equal_level": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 2.02,
+      "closed": "2026-10-23T22:50:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 89,
@@ -12381,7 +12419,7 @@
       "BTCUSDT|5m": "2026-10-23T00:00:00+00:00",
       "BTCUSDT|1m": "2026-10-23T00:00:00+00:00",
       "XRPUSDT|15m": "2026-10-23T00:00:00+00:00",
-      "XRPUSDT|5m": "2026-10-24T00:00:00+00:00",
+      "XRPUSDT|5m": "2026-10-23T00:00:00+00:00",
       "XRPUSDT|1m": "2026-10-24T00:00:00+00:00"
     },
     "days": {
@@ -12389,15 +12427,15 @@
       "BTCUSDT|5m": 46,
       "BTCUSDT|1m": 46,
       "XRPUSDT|15m": 46,
-      "XRPUSDT|5m": 45,
+      "XRPUSDT|5m": 46,
       "XRPUSDT|1m": 45
     }
   },
   "bt_night": {
-    "units": 274,
-    "trades": 479,
-    "wins": 203,
-    "r": 21.549920704965896,
-    "signals": 1059
+    "units": 275,
+    "trades": 481,
+    "wins": 205,
+    "r": 24.065040255201723,
+    "signals": 1061
   }
 }
