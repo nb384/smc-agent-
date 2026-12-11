@@ -330,7 +330,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T15:45:43.357709+00:00",
-      "last_ts": "2026-12-11T23:32:00+00:00"
+      "last_ts": "2026-12-11T23:33:00+00:00"
     },
     "5m|XRPUSDT|bear|B|2026-12-11T12:30:00+00:00": {
       "symbol": "XRPUSDT",
@@ -361,7 +361,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T16:27:08.548276+00:00",
-      "last_ts": "2026-12-11T23:32:00+00:00"
+      "last_ts": "2026-12-11T23:33:00+00:00"
     },
     "15m|BTCUSDT|bear|R|2026-12-11T11:15:00+00:00": {
       "symbol": "BTCUSDT",
@@ -397,7 +397,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T17:45:28.226896+00:00",
-      "last_ts": "2026-12-11T23:32:00+00:00"
+      "last_ts": "2026-12-11T23:33:00+00:00"
     }
   },
   "closed_total": 103,
@@ -8344,6 +8344,116 @@
       "r": 0.75,
       "closed": "2026-11-01T12:15:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "gegen",
+        "struktur": "CHoCH",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 1.27,
+      "closed": "2026-11-01T02:30:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": false,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 1.32,
+      "closed": "2026-11-01T05:45:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 1.9,
+      "closed": "2026-11-02T00:15:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 1.37,
+      "closed": "2026-11-01T23:00:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": false,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 2.24,
+      "closed": "2026-11-02T00:15:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -8985,21 +9095,21 @@
     "cursor": {
       "BTCUSDT|15m": "2026-11-01T00:00:00+00:00",
       "BTCUSDT|5m": "2026-11-01T00:00:00+00:00",
-      "XRPUSDT|15m": "2026-11-02T00:00:00+00:00",
+      "XRPUSDT|15m": "2026-11-01T00:00:00+00:00",
       "XRPUSDT|5m": "2026-11-02T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 37,
       "BTCUSDT|5m": 37,
-      "XRPUSDT|15m": 36,
+      "XRPUSDT|15m": 37,
       "XRPUSDT|5m": 36
     }
   },
   "bt_night": {
-    "units": 146,
-    "trades": 296,
-    "wins": 124,
-    "r": 24.337769972502084,
-    "signals": 642
+    "units": 147,
+    "trades": 301,
+    "wins": 129,
+    "r": 32.43951673686484,
+    "signals": 647
   }
 }
