@@ -330,7 +330,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T15:45:43.357709+00:00",
-      "last_ts": "2026-12-11T23:41:00+00:00"
+      "last_ts": "2026-12-11T23:42:00+00:00"
     },
     "5m|XRPUSDT|bear|B|2026-12-11T12:30:00+00:00": {
       "symbol": "XRPUSDT",
@@ -361,7 +361,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T16:27:08.548276+00:00",
-      "last_ts": "2026-12-11T23:41:00+00:00"
+      "last_ts": "2026-12-11T23:42:00+00:00"
     },
     "15m|BTCUSDT|bear|R|2026-12-11T11:15:00+00:00": {
       "symbol": "BTCUSDT",
@@ -397,7 +397,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T17:45:28.226896+00:00",
-      "last_ts": "2026-12-11T23:41:00+00:00"
+      "last_ts": "2026-12-11T23:42:00+00:00"
     }
   },
   "closed_total": 103,
@@ -8591,6 +8591,28 @@
       "r": -1.0,
       "closed": "2026-10-31T17:50:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-11-02T03:45:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -9232,21 +9254,21 @@
     "cursor": {
       "BTCUSDT|15m": "2026-10-31T00:00:00+00:00",
       "BTCUSDT|5m": "2026-10-31T00:00:00+00:00",
-      "XRPUSDT|15m": "2026-11-01T00:00:00+00:00",
+      "XRPUSDT|15m": "2026-10-31T00:00:00+00:00",
       "XRPUSDT|5m": "2026-11-01T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 38,
       "BTCUSDT|5m": 38,
-      "XRPUSDT|15m": 37,
+      "XRPUSDT|15m": 38,
       "XRPUSDT|5m": 37
     }
   },
   "bt_night": {
-    "units": 150,
-    "trades": 308,
+    "units": 151,
+    "trades": 309,
     "wins": 131,
-    "r": 32.07365092240131,
-    "signals": 654
+    "r": 31.073650922401313,
+    "signals": 656
   }
 }
