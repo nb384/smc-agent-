@@ -1,9 +1,9 @@
 //@version=6
-// SMC Agent v4.9 – Marktstruktur (HH/HL/LH/LL, BOS, CHoCH, MSS), FVG, Order Blocks, EQH/EQL
+// SMC Agent v4.10 – Marktstruktur (HH/HL/LH/LL, BOS, CHoCH, MSS), FVG, Order Blocks, EQH/EQL
 // + Modell A: Liquidity Sweep → CHoCH/MSS/BOS → FVG-Entry (Price-Action-Bestätigung)
 // + Modell B: Impuls mit Strukturbruch → Rücklauf in den Order Block am Ursprung (Entry an der Zonen-Kante)
 // + Modell C: OTE · Modell D: Breaker / Mitigation Block · TP1 als Teilgewinn bei 1,5 R (wie der Bot)
-indicator("SMC Agent v4.9 – Struktur · FVG · OB · Setups", shorttitle = "SMC Agent v4.9", overlay = true,
+indicator("SMC Agent v4.10 – Struktur · FVG · OB · Setups", shorttitle = "SMC Agent v4.10", overlay = true,
      max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500)
 
 // ═════════════ Einstellungen ═════════════
@@ -23,7 +23,7 @@ string entryMode  = input.string("CE (50 %)", "Entry im FVG", options = ["CE (50
 float  minRR      = input.float(2.0, "Min. CRV zu TP1", minval = 0.5, step = 0.1, group = G2)
 float  slBuf      = input.float(0.15, "SL-Puffer (× ATR)", minval = 0, step = 0.05, group = G2)
 float  fvgMin     = input.float(0.1, "Min. FVG-Größe (× ATR)", minval = 0, step = 0.05, group = G2)
-bool   scoreAuto  = input.bool(true, "Wie der Bot: Score, Modelle & Killzone je Timeframe (15m: ab 70 · 5m/1m: nur Killzone)", group = G2)
+bool   scoreAuto  = input.bool(true, "Wie der Bot: Score, Modelle & Killzone je Timeframe (15m: ab 70 · 5m: nur Sweep in Killzone · 1m: aus)", group = G2)
 int    minScoreIn = input.int(60, "Min. Score MIT Trend (wenn nicht automatisch)", minval = 0, maxval = 100, group = G2)
 bool   counterOn  = input.bool(true, "Gegen-Trend-Setups erlauben", group = G2)
 int    counterIn  = input.int(55, "Min. Score GEGEN Trend (wenn nicht automatisch)", minval = 0, maxval = 100, group = G2)
@@ -52,10 +52,10 @@ float  tp1RR      = input.float(1.5, "TP1 als Teilgewinn bei x R (danach SL auf 
 bool   bbOn       = input.bool(true, "Modell D: Breaker / Mitigation Block", group = G2)
 int    bbLen      = input.int(5, "Modell D: Swing-Länge", minval = 2, group = G2)
 int    bbLook     = input.int(6, "Modell D: Kerzensuche am Swing", minval = 1, maxval = 20, group = G2)
-// Wie der Bot (Test 60 Tage): 15m Sweep/Retracement/Breaker/Mitigation · 5m Sweep/OTE · 1m nur OTE
+// Wie der Bot (Backtest 70 Tage): 15m Sweep/Retracement/Breaker/Mitigation · 5m nur Sweep · 1m aus · OTE aus
 bool   useA   = not scoreAuto or tfSec > 60
 bool   useB   = retrOn and (not scoreAuto or tfSec > 300)
-bool   useC   = oteOn and (not scoreAuto or tfSec <= 300)
+bool   useC   = oteOn and not scoreAuto
 bool   useD   = bbOn and (not scoreAuto or tfSec > 300)
 bool   kzOnly = scoreAuto and tfSec <= 300
 

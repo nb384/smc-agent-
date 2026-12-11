@@ -23,8 +23,9 @@ timeframes:
 # Abgeschaltet wurde je Modell der schlechteste Timeframe aus dem 30-Tage-Test (09.11.–09.12., BTC+XRP):
 #   Sweep auf 1m (−11,9 R) · Retracement auf 5m (−41,4 R) und 1m (−13,0 R) · OTE auf 15m (−1,5 R) · Breaker/Mitigation nur 15m
   - {ltf: 15m, htf: 4h,  min_score: 70, counter_min_score: 70, models: [Sweep, Retracement, Breaker, Mitigation]}
-  - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, killzone_only: true, models: [Sweep, OTE]}
-  - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true, killzone_only: true, models: [OTE]}
+  - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, killzone_only: true, models: [Sweep]}
+  # 1m aus: OTE im 70-Tage-Backtest (29.09.–08.12.) 207 Trades, −10,5 R; auf 5m 85 Trades, −5,4 R
+  # - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true, killzone_only: true, models: [OTE]}
 
 # Fallback, falls "timeframes" fehlt
 htf: 4h
@@ -42,7 +43,7 @@ active_hours:
 backtest:
   enabled: true
   max_days: 90                 # so viele Tage pro Coin/Timeframe maximal zurück testen
-  version: 2                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
+  version: 3                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
   forward_bars: 1000           # wie lange ein Backtest-Trade höchstens verfolgt wird (Kerzen)
 
 strategy:
@@ -75,7 +76,7 @@ strategy:
   retrace_max_bars: 16         # Impuls muss innerhalb von x Kerzen die Mindestgröße erreichen
   retrace_require_poi: false   # true = nur Zonen in HTF-FVG oder mit Sweep am Ursprung (weniger Signale)
   # --- Modell C: OTE (Optimal Trade Entry) ---
-  ote_model: true              # Impuls mit Strukturbruch → Rücklauf in die Fib-Zone 62–79 %
+  ote_model: false             # Impuls mit Strukturbruch → Rücklauf in die Fib-Zone 62–79 %
   ote_zone: [0.62, 0.79]       # OTE-Zone (Retracement des Impulses)
   ote_entry: 0.705             # Entry am Sweet Spot (0.62 = früher/öfter gefüllt, 0.79 = tiefer/besseres CRV)
   ote_min_impulse_atr: 2.0     # Mindestgröße des Impulses
