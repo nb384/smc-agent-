@@ -292,7 +292,8 @@
     "15m|XRPUSDT|bear|R|2026-12-11T13:15:00+00:00": "2026-12-11T15:45:43.357538+00:00",
     "5m|XRPUSDT|bear|B|2026-12-11T12:30:00+00:00": "2026-12-11T16:27:08.548085+00:00",
     "15m|BTCUSDT|bull|R|2026-12-11T15:00:00+00:00": "2026-12-11T16:30:04.281418+00:00",
-    "5m|BTCUSDT|bear|2026-12-11T15:50:00+00:00": "2026-12-11T16:50:05.556583+00:00"
+    "5m|BTCUSDT|bear|2026-12-11T15:50:00+00:00": "2026-12-11T16:50:05.556583+00:00",
+    "15m|BTCUSDT|bear|R|2026-12-11T11:15:00+00:00": "2026-12-11T17:45:28.226721+00:00"
   },
   "open": {
     "15m|XRPUSDT|bear|R|2026-12-11T13:15:00+00:00": {
@@ -329,7 +330,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T15:45:43.357709+00:00",
-      "last_ts": "2026-12-11T17:35:00+00:00"
+      "last_ts": "2026-12-11T17:40:00+00:00"
     },
     "5m|XRPUSDT|bear|B|2026-12-11T12:30:00+00:00": {
       "symbol": "XRPUSDT",
@@ -360,7 +361,43 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T16:27:08.548276+00:00",
-      "last_ts": "2026-12-11T17:35:00+00:00"
+      "last_ts": "2026-12-11T17:40:00+00:00"
+    },
+    "15m|BTCUSDT|bear|R|2026-12-11T11:15:00+00:00": {
+      "symbol": "BTCUSDT",
+      "long": false,
+      "ltf": "15m",
+      "entry": 46835.84,
+      "sl": 47173.84668535407,
+      "tps": [
+        46328.829971968895,
+        45649.23,
+        44849.57
+      ],
+      "miss": 45649.23,
+      "stage": "active",
+      "near_sent": true,
+      "hits": 0,
+      "be": false,
+      "msg_id": 658,
+      "features": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "gegen",
+        "struktur": "MSS",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": false,
+        "symbol": "BTCUSDT",
+        "richtung": "SHORT"
+      },
+      "created": "2026-12-11T17:45:28.226896+00:00",
+      "last_ts": null
     }
   },
   "closed_total": 103,
@@ -17895,6 +17932,12 @@
     {
       "t": "2026-12-11T17:10:05.629511+00:00",
       "ev": "missed",
+      "sym": "BTCUSDT",
+      "tf": "15m"
+    },
+    {
+      "t": "2026-12-11T17:45:28.226906+00:00",
+      "ev": "signal",
       "sym": "BTCUSDT",
       "tf": "15m"
     }
