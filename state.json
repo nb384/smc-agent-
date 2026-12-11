@@ -291,7 +291,8 @@
     "15m|BTCUSDT|bear|R|2026-12-11T13:15:00+00:00": "2026-12-11T15:45:40.706666+00:00",
     "15m|XRPUSDT|bear|R|2026-12-11T13:15:00+00:00": "2026-12-11T15:45:43.357538+00:00",
     "5m|XRPUSDT|bear|B|2026-12-11T12:30:00+00:00": "2026-12-11T16:27:08.548085+00:00",
-    "15m|BTCUSDT|bull|R|2026-12-11T15:00:00+00:00": "2026-12-11T16:30:04.281418+00:00"
+    "15m|BTCUSDT|bull|R|2026-12-11T15:00:00+00:00": "2026-12-11T16:30:04.281418+00:00",
+    "5m|BTCUSDT|bear|2026-12-11T15:50:00+00:00": "2026-12-11T16:50:05.556583+00:00"
   },
   "open": {
     "15m|XRPUSDT|bear|R|2026-12-11T13:15:00+00:00": {
@@ -328,7 +329,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T15:45:43.357709+00:00",
-      "last_ts": "2026-12-11T16:40:00+00:00"
+      "last_ts": "2026-12-11T16:45:00+00:00"
     },
     "5m|XRPUSDT|bear|B|2026-12-11T12:30:00+00:00": {
       "symbol": "XRPUSDT",
@@ -359,7 +360,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T16:27:08.548276+00:00",
-      "last_ts": "2026-12-11T16:40:00+00:00"
+      "last_ts": "2026-12-11T16:45:00+00:00"
     },
     "15m|BTCUSDT|bull|R|2026-12-11T15:00:00+00:00": {
       "symbol": "BTCUSDT",
@@ -374,7 +375,7 @@
       ],
       "miss": 47012.58,
       "stage": "wait",
-      "near_sent": false,
+      "near_sent": true,
       "hits": 0,
       "be": false,
       "msg_id": 652,
@@ -395,7 +396,40 @@
         "richtung": "LONG"
       },
       "created": "2026-12-11T16:30:04.281587+00:00",
-      "last_ts": "2026-12-11T16:40:00+00:00"
+      "last_ts": "2026-12-11T16:45:00+00:00"
+    },
+    "5m|BTCUSDT|bear|2026-12-11T15:50:00+00:00": {
+      "symbol": "BTCUSDT",
+      "long": false,
+      "ltf": "5m",
+      "entry": 46714.86,
+      "sl": 47048.497768838875,
+      "tps": [
+        46214.40334674169,
+        45903.61,
+        45724.0
+      ],
+      "miss": 45903.61,
+      "stage": "wait",
+      "near_sent": true,
+      "hits": 0,
+      "be": false,
+      "msg_id": 653,
+      "features": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "OB",
+        "price_action": false,
+        "equal_level": false,
+        "killzone": false,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "SHORT"
+      },
+      "created": "2026-12-11T16:50:05.556745+00:00",
+      "last_ts": null
     }
   },
   "closed_total": 102,
@@ -17896,6 +17930,12 @@
       "ev": "signal",
       "sym": "BTCUSDT",
       "tf": "15m"
+    },
+    {
+      "t": "2026-12-11T16:50:05.556752+00:00",
+      "ev": "signal",
+      "sym": "BTCUSDT",
+      "tf": "5m"
     }
   ],
   "bt": {
