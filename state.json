@@ -316,7 +316,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T00:11:00+00:00"
+      "last_ts": "2026-12-11T00:12:00+00:00"
     }
   },
   "closed_total": 97,
@@ -8350,6 +8350,63 @@
       "r": -1.0,
       "closed": "2026-11-09T11:05:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "fvg_in_ote": true,
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-11-09T08:51:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "fvg_in_ote": true,
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 1.87,
+      "closed": "2026-11-09T10:00:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "fvg_in_ote": true,
+        "sweep": false,
+        "htf_fvg": true,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-11-09T13:38:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 89,
@@ -8886,7 +8943,7 @@
       "BTCUSDT|1m": "2026-11-09T00:00:00+00:00",
       "XRPUSDT|15m": "2026-11-09T00:00:00+00:00",
       "XRPUSDT|5m": "2026-11-09T00:00:00+00:00",
-      "XRPUSDT|1m": "2026-11-10T00:00:00+00:00"
+      "XRPUSDT|1m": "2026-11-09T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 29,
@@ -8894,14 +8951,14 @@
       "BTCUSDT|1m": 29,
       "XRPUSDT|15m": 29,
       "XRPUSDT|5m": 29,
-      "XRPUSDT|1m": 28
+      "XRPUSDT|1m": 29
     }
   },
   "bt_night": {
-    "units": 173,
-    "trades": 307,
-    "wins": 137,
-    "r": 28.396700757932944,
-    "signals": 722
+    "units": 174,
+    "trades": 310,
+    "wins": 138,
+    "r": 28.26847360646435,
+    "signals": 729
   }
 }
