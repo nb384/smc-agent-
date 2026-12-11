@@ -317,46 +317,10 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T07:45:00+00:00"
-    },
-    "15m|XRPUSDT|bull|R|2026-12-11T03:00:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": true,
-      "ltf": "15m",
-      "entry": 0.7777,
-      "sl": 0.7730569910029095,
-      "tps": [
-        0.7846645134956356,
-        0.787,
-        0.7904
-      ],
-      "miss": 0.787,
-      "stage": "active",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 631,
-      "features": {
-        "modell": "Retracement",
-        "tf": "15m",
-        "trend": "mit",
-        "struktur": "Displacement",
-        "zone": "OB",
-        "sweep": true,
-        "htf_fvg": false,
-        "killzone": false,
-        "discount": true,
-        "starker_impuls": false,
-        "sd_zone": "keine",
-        "ote": true,
-        "symbol": "XRPUSDT",
-        "richtung": "LONG"
-      },
-      "created": "2026-12-11T05:15:28.157685+00:00",
-      "last_ts": "2026-12-11T07:45:00+00:00"
+      "last_ts": "2026-12-11T07:50:00+00:00"
     }
   },
-  "closed_total": 97,
+  "closed_total": 98,
   "history": [
     {
       "f": {},
@@ -17148,6 +17112,27 @@
       "r": 1.94,
       "closed": "2026-09-26T13:28:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-12-11T07:55:45.841854+00:00"
     }
   ],
   "last_report_n": 89,
