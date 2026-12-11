@@ -330,7 +330,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T15:45:43.357709+00:00",
-      "last_ts": "2026-12-11T22:23:00+00:00"
+      "last_ts": "2026-12-11T22:24:00+00:00"
     },
     "5m|XRPUSDT|bear|B|2026-12-11T12:30:00+00:00": {
       "symbol": "XRPUSDT",
@@ -361,7 +361,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T16:27:08.548276+00:00",
-      "last_ts": "2026-12-11T22:23:00+00:00"
+      "last_ts": "2026-12-11T22:24:00+00:00"
     },
     "15m|BTCUSDT|bear|R|2026-12-11T11:15:00+00:00": {
       "symbol": "BTCUSDT",
@@ -397,7 +397,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T17:45:28.226896+00:00",
-      "last_ts": "2026-12-11T22:23:00+00:00"
+      "last_ts": "2026-12-11T22:24:00+00:00"
     }
   },
   "closed_total": 103,
@@ -5732,6 +5732,23 @@
       "r": 1.86,
       "closed": "2026-11-19T20:15:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Mitigation",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "htf_fvg": true,
+        "killzone": false,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-11-17T23:10:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -6366,22 +6383,22 @@
     "version": 4,
     "cursor": {
       "BTCUSDT|15m": "2026-11-17T00:00:00+00:00",
-      "BTCUSDT|5m": "2026-11-18T00:00:00+00:00",
+      "BTCUSDT|5m": "2026-11-17T00:00:00+00:00",
       "XRPUSDT|15m": "2026-11-18T00:00:00+00:00",
       "XRPUSDT|5m": "2026-11-18T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 21,
-      "BTCUSDT|5m": 20,
+      "BTCUSDT|5m": 21,
       "XRPUSDT|15m": 20,
       "XRPUSDT|5m": 20
     }
   },
   "bt_night": {
-    "units": 81,
-    "trades": 165,
+    "units": 82,
+    "trades": 166,
     "wins": 63,
-    "r": -3.035318078868656,
-    "signals": 367
+    "r": -4.035318078868656,
+    "signals": 372
   }
 }
