@@ -316,7 +316,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T00:30:00+00:00"
+      "last_ts": "2026-12-11T00:31:00+00:00"
     }
   },
   "closed_total": 97,
@@ -8970,6 +8970,45 @@
       "r": 3.11,
       "closed": "2026-11-06T20:45:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Mitigation",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "htf_fvg": true,
+        "killzone": true,
+        "sd_zone": "4h",
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-11-05T15:00:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "OB",
+        "sweep": false,
+        "htf_fvg": true,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": false,
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-11-05T12:30:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 89,
@@ -9501,7 +9540,7 @@
   "bt": {
     "version": 2,
     "cursor": {
-      "BTCUSDT|15m": "2026-11-06T00:00:00+00:00",
+      "BTCUSDT|15m": "2026-11-05T00:00:00+00:00",
       "BTCUSDT|5m": "2026-11-06T00:00:00+00:00",
       "BTCUSDT|1m": "2026-11-06T00:00:00+00:00",
       "XRPUSDT|15m": "2026-11-06T00:00:00+00:00",
@@ -9509,7 +9548,7 @@
       "XRPUSDT|1m": "2026-11-06T00:00:00+00:00"
     },
     "days": {
-      "BTCUSDT|15m": 32,
+      "BTCUSDT|15m": 33,
       "BTCUSDT|5m": 32,
       "BTCUSDT|1m": 32,
       "XRPUSDT|15m": 32,
@@ -9518,10 +9557,10 @@
     }
   },
   "bt_night": {
-    "units": 192,
-    "trades": 338,
+    "units": 193,
+    "trades": 340,
     "wins": 154,
-    "r": 43.17782954124196,
-    "signals": 784
+    "r": 41.17782954124196,
+    "signals": 786
   }
 }
