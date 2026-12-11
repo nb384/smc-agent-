@@ -740,8 +740,14 @@ def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, 
         cands.append(_setup_ote(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands.append(_setup_breaker(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands = [x for x in cands if x and not (tf.get("only_limit") and x.status != "LIMIT")]
-        if tf.get("killzone_only"):  # auf diesem Timeframe nur Setups aus den Killzones (London/NY)
-            cands = [x for x in cands if x.features.get("killzone") is True]
+        # killzone_only / trend_only: true = für alle Modelle, oder eine Liste von Modellen (z.B. [OTE])
+        def _rule(key, x):
+            v = tf.get(key)
+            return v is True or (isinstance(v, list) and x.features.get("modell", "").lower() in {m.lower() for m in v})
+        # killzone_only: nur Setups aus den Killzones (London/NY)
+        cands = [x for x in cands if not _rule("killzone_only", x) or x.features.get("killzone") is True]
+        # trend_only: nur Setups MIT dem HTF-Trend
+        cands = [x for x in cands if not _rule("trend_only", x) or x.features.get("trend") == "mit"]
         if tf.get("models"):  # nur die für diesen Timeframe freigegebenen Modelle
             allow = {m.lower() for m in tf["models"]}
             cands = [x for x in cands if x.features.get("modell", "").lower() in allow]

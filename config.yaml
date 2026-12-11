@@ -22,8 +22,11 @@ timeframes:
 # models = welche Modelle auf diesem Timeframe erlaubt sind (Sweep, Retracement, OTE, Breaker, Mitigation).
 # Abgeschaltet wurde je Modell der schlechteste Timeframe aus dem 30-Tage-Test (09.11.–09.12., BTC+XRP):
 #   Sweep auf 1m (−11,9 R) · Retracement auf 5m (−41,4 R) und 1m (−13,0 R) · OTE auf 15m (−1,5 R) · Breaker/Mitigation nur 15m
-  - {ltf: 15m, htf: 4h,  min_score: 70, counter_min_score: 70, models: [Sweep, Retracement, Breaker, Mitigation]}
-  - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, killzone_only: true, models: [Sweep]}
+# killzone_only / trend_only: true = alle Modelle, oder Liste = nur diese Modelle (trend_only = nur MIT dem HTF-Trend).
+# Modell-Vergleich 11.12. (10.10.–09.12., BTC/XRP/ETH/SOL): Breaker/Mitigation 5m 93 Tr, 45 %, +20,3 R ·
+#   OTE 15m in Killzone 27 Tr, 56 %, +12,6 R · Sweep 5m mit Trend +32,0 R (gegen Trend −17,9 R, Killzone-Filter nur +15,1 R)
+  - {ltf: 15m, htf: 4h,  min_score: 70, counter_min_score: 70, killzone_only: [OTE], models: [Sweep, Retracement, OTE, Breaker, Mitigation]}
+  - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, trend_only: [Sweep], models: [Sweep, Breaker, Mitigation]}
   # 1m aus: OTE im 70-Tage-Backtest (29.09.–08.12.) 207 Trades, −10,5 R; auf 5m 85 Trades, −5,4 R
   # - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true, killzone_only: true, models: [OTE]}
 
@@ -43,7 +46,7 @@ active_hours:
 backtest:
   enabled: true
   max_days: 90                 # so viele Tage pro Coin/Timeframe maximal zurück testen
-  version: 3                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
+  version: 4                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
   forward_bars: 1000           # wie lange ein Backtest-Trade höchstens verfolgt wird (Kerzen)
 
 strategy:
@@ -76,13 +79,13 @@ strategy:
   retrace_max_bars: 16         # Impuls muss innerhalb von x Kerzen die Mindestgröße erreichen
   retrace_require_poi: false   # true = nur Zonen in HTF-FVG oder mit Sweep am Ursprung (weniger Signale)
   # --- Modell C: OTE (Optimal Trade Entry) ---
-  ote_model: false             # Impuls mit Strukturbruch → Rücklauf in die Fib-Zone 62–79 %
+  ote_model: true              # Impuls mit Strukturbruch → Rücklauf in die Fib-Zone 62–79 %
   ote_zone: [0.62, 0.79]       # OTE-Zone (Retracement des Impulses)
   ote_entry: 0.705             # Entry am Sweet Spot (0.62 = früher/öfter gefüllt, 0.79 = tiefer/besseres CRV)
   ote_min_impulse_atr: 2.0     # Mindestgröße des Impulses
   # --- Modell D: Breaker / Mitigation Block (ICT) ---
   bb_model: true
-  bb_tfs: [15m]                # nur auf diesen Setup-Charts
+  bb_tfs: [5m, 15m]                # nur auf diesen Setup-Charts
   bb_swing_len: 5              # Swing-Länge (Pivot links/rechts) wie im Indikator
   bb_candle_lookback: 6        # Kerzensuche am Swing
   bb_use_wicks: false          # Zone nur Körper (true = inkl. Dochte)
