@@ -316,7 +316,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T00:28:00+00:00"
+      "last_ts": "2026-12-11T00:29:00+00:00"
     }
   },
   "closed_total": 97,
@@ -8932,6 +8932,44 @@
       "r": 2.16,
       "closed": "2026-11-06T14:30:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "gegen",
+        "struktur": "MSS",
+        "zone": "FVG",
+        "price_action": true,
+        "equal_level": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-11-06T15:05:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "zone": "FVG",
+        "price_action": false,
+        "equal_level": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 3.11,
+      "closed": "2026-11-06T20:45:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 89,
@@ -9467,7 +9505,7 @@
       "BTCUSDT|5m": "2026-11-06T00:00:00+00:00",
       "BTCUSDT|1m": "2026-11-06T00:00:00+00:00",
       "XRPUSDT|15m": "2026-11-06T00:00:00+00:00",
-      "XRPUSDT|5m": "2026-11-07T00:00:00+00:00",
+      "XRPUSDT|5m": "2026-11-06T00:00:00+00:00",
       "XRPUSDT|1m": "2026-11-07T00:00:00+00:00"
     },
     "days": {
@@ -9475,15 +9513,15 @@
       "BTCUSDT|5m": 32,
       "BTCUSDT|1m": 32,
       "XRPUSDT|15m": 32,
-      "XRPUSDT|5m": 31,
+      "XRPUSDT|5m": 32,
       "XRPUSDT|1m": 31
     }
   },
   "bt_night": {
-    "units": 190,
-    "trades": 336,
-    "wins": 153,
-    "r": 41.06530859664847,
-    "signals": 776
+    "units": 191,
+    "trades": 338,
+    "wins": 154,
+    "r": 43.17782954124196,
+    "signals": 780
   }
 }
