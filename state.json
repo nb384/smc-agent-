@@ -318,46 +318,10 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T09:40:00+00:00"
-    },
-    "15m|XRPUSDT|bear|R|2026-12-11T06:45:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": false,
-      "ltf": "15m",
-      "entry": 0.7815,
-      "sl": 0.7856902237014444,
-      "tps": [
-        0.7752146644478334,
-        0.773,
-        0.7663
-      ],
-      "miss": 0.773,
-      "stage": "active",
-      "near_sent": true,
-      "hits": 1,
-      "be": true,
-      "msg_id": 635,
-      "features": {
-        "modell": "Retracement",
-        "tf": "15m",
-        "trend": "mit",
-        "struktur": "BOS",
-        "zone": "OB",
-        "sweep": false,
-        "htf_fvg": false,
-        "killzone": false,
-        "discount": true,
-        "starker_impuls": false,
-        "sd_zone": "keine",
-        "ote": true,
-        "symbol": "XRPUSDT",
-        "richtung": "SHORT"
-      },
-      "created": "2026-12-11T08:30:08.009532+00:00",
-      "last_ts": "2026-12-11T09:40:00+00:00"
+      "last_ts": "2026-12-11T09:45:00+00:00"
     }
   },
-  "closed_total": 98,
+  "closed_total": 99,
   "history": [
     {
       "f": {},
@@ -17170,9 +17134,30 @@
       "outcome": "loss",
       "r": -1.0,
       "closed": "2026-12-11T07:55:45.841854+00:00"
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "zone": "OB",
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 0.5,
+      "closed": "2026-12-11T09:50:33.871534+00:00"
     }
   ],
-  "last_report_n": 89,
+  "last_report_n": 99,
   "last_daily": "2026-12-10",
   "events": [
     {
