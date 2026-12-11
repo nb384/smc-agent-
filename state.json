@@ -330,7 +330,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T15:45:43.357709+00:00",
-      "last_ts": "2026-12-11T21:25:00+00:00"
+      "last_ts": "2026-12-11T21:26:00+00:00"
     },
     "5m|XRPUSDT|bear|B|2026-12-11T12:30:00+00:00": {
       "symbol": "XRPUSDT",
@@ -361,7 +361,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T16:27:08.548276+00:00",
-      "last_ts": "2026-12-11T21:25:00+00:00"
+      "last_ts": "2026-12-11T21:26:00+00:00"
     },
     "15m|BTCUSDT|bear|R|2026-12-11T11:15:00+00:00": {
       "symbol": "BTCUSDT",
@@ -397,7 +397,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T17:45:28.226896+00:00",
-      "last_ts": "2026-12-11T21:25:00+00:00"
+      "last_ts": "2026-12-11T21:26:00+00:00"
     }
   },
   "closed_total": 103,
@@ -3278,6 +3278,25 @@
       "r": 1.97,
       "closed": "2026-12-02T03:30:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "zone": "OB",
+        "price_action": false,
+        "equal_level": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 2.39,
+      "closed": "2026-12-01T15:55:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -3914,20 +3933,20 @@
       "BTCUSDT|15m": "2026-12-01T00:00:00+00:00",
       "BTCUSDT|5m": "2026-12-01T00:00:00+00:00",
       "XRPUSDT|15m": "2026-12-01T00:00:00+00:00",
-      "XRPUSDT|5m": "2026-12-02T00:00:00+00:00"
+      "XRPUSDT|5m": "2026-12-01T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 7,
       "BTCUSDT|5m": 7,
       "XRPUSDT|15m": 7,
-      "XRPUSDT|5m": 6
+      "XRPUSDT|5m": 7
     }
   },
   "bt_night": {
-    "units": 27,
-    "trades": 42,
-    "wins": 17,
-    "r": 1.6517915258182765,
-    "signals": 109
+    "units": 28,
+    "trades": 43,
+    "wins": 18,
+    "r": 4.042300523963029,
+    "signals": 117
   }
 }
