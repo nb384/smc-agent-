@@ -316,7 +316,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T01:27:00+00:00"
+      "last_ts": "2026-12-11T01:28:00+00:00"
     }
   },
   "closed_total": 97,
@@ -10862,6 +10862,82 @@
       "r": -1.0,
       "closed": "2026-10-28T12:00:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "fvg_in_ote": true,
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-28T12:00:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "fvg_in_ote": true,
+        "sweep": false,
+        "htf_fvg": true,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-28T09:33:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "fvg_in_ote": true,
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-28T13:36:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "fvg_in_ote": true,
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 2.08,
+      "closed": "2026-10-28T14:23:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 89,
@@ -11398,7 +11474,7 @@
       "BTCUSDT|1m": "2026-10-28T00:00:00+00:00",
       "XRPUSDT|15m": "2026-10-28T00:00:00+00:00",
       "XRPUSDT|5m": "2026-10-28T00:00:00+00:00",
-      "XRPUSDT|1m": "2026-10-29T00:00:00+00:00"
+      "XRPUSDT|1m": "2026-10-28T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 41,
@@ -11406,14 +11482,14 @@
       "BTCUSDT|1m": 41,
       "XRPUSDT|15m": 41,
       "XRPUSDT|5m": 41,
-      "XRPUSDT|1m": 40
+      "XRPUSDT|1m": 41
     }
   },
   "bt_night": {
-    "units": 245,
-    "trades": 431,
-    "wins": 186,
-    "r": 31.725477822203914,
-    "signals": 957
+    "units": 246,
+    "trades": 435,
+    "wins": 187,
+    "r": 30.803082302519766,
+    "signals": 962
   }
 }
