@@ -316,7 +316,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-10T15:59:56.839891+00:00",
-      "last_ts": "2026-12-11T02:32:00+00:00"
+      "last_ts": "2026-12-11T02:33:00+00:00"
     }
   },
   "closed_total": 97,
@@ -12941,6 +12941,44 @@
       "r": -1.0,
       "closed": "2026-10-18T13:25:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "fvg_in_ote": true,
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-18T11:02:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "OTE",
+        "tf": "1m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "fvg_in_ote": true,
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 2.18,
+      "closed": "2026-10-18T15:30:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 89,
@@ -13477,7 +13515,7 @@
       "BTCUSDT|1m": "2026-10-18T00:00:00+00:00",
       "XRPUSDT|15m": "2026-10-18T00:00:00+00:00",
       "XRPUSDT|5m": "2026-10-18T00:00:00+00:00",
-      "XRPUSDT|1m": "2026-10-19T00:00:00+00:00"
+      "XRPUSDT|1m": "2026-10-18T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 51,
@@ -13485,14 +13523,14 @@
       "BTCUSDT|1m": 51,
       "XRPUSDT|15m": 51,
       "XRPUSDT|5m": 51,
-      "XRPUSDT|1m": 50
+      "XRPUSDT|1m": 51
     }
   },
   "bt_night": {
-    "units": 305,
-    "trades": 534,
-    "wins": 225,
-    "r": 23.199827397686377,
-    "signals": 1177
+    "units": 306,
+    "trades": 536,
+    "wins": 226,
+    "r": 24.378557857775927,
+    "signals": 1182
   }
 }
