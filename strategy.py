@@ -690,6 +690,123 @@ def _setup_breaker(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names):
     return None
 
 
+def _setup_flow(symbol, df, htf_struct, htf_fvgs, cfg, direction, tf_names, model):
+    """Ablaufmodelle (ICT), getestet 11.08.–09.12. (BTC/XRP/ETH/SOL, mit TP1-Teilgewinn 1,5 R):
+     • Silver Bullet (5m, nur London-Fenster sb_windows_utc): Swing-Liquidität geholt → MSS → FVG im Fenster.
+       169 Trades, 49 %, +31,0 R.
+     • Unicorn (15m, Killzone): Swing-Liquidität geholt → MSS über das Swing-Hoch; Breaker (letzte Aufwärtskerze
+       am gebrochenen Hoch) und FVG überlappen → Entry in der Überlappung. 96 Trades, 52 %, +32,1 R.
+    Long beschrieben, Short gespiegelt. SL hinter dem Extrem nach dem Sweep."""
+    s_cfg = cfg["strategy"]
+    key_cfg = {"Silver Bullet": ("sb_model", "sb_tfs", ["5m"]), "Unicorn": ("unicorn_model", "unicorn_tfs", ["15m"])}[model]
+    if not s_cfg.get(key_cfg[0], False) or tf_names[0] not in s_cfg.get(key_cfg[1], key_cfg[2]):
+        return None
+    bull = direction == "bull"
+    sg = 1 if bull else -1
+    last = len(df) - 1
+    a = smc.atr(df).values
+    o, h, l, c = (df[k].values for k in ("open", "high", "low", "close"))
+    times = pd.to_datetime(df["time"], utc=True)
+    hour = (times.dt.hour + times.dt.minute / 60).values
+    swings = smc.find_swings(df, s_cfg["swing_length"])
+    fv = {}
+    for g in smc.find_fvgs(df):
+        if g.direction == direction:
+            fv.setdefault(g.idx, []).append(g)
+    maxb = {"1m": 30, "5m": 20}.get(tf_names[0], 16)
+    look = s_cfg.get("lookback", 60)
+    wins = s_cfg.get("sb_windows_utc", [[8, 9]])
+    in_win = lambda k: any(x <= hour[k] < y for x, y in wins)
+    refs = sorted([x for x in swings if x.kind == ("high" if bull else "low")], key=lambda x: x.confirmed_at)
+    # Sweep-Ereignisse: erstes Unter-/Überschreiten eines bestätigten Swings (max. 60 Kerzen alt)
+    events = set()
+    for sw in swings:
+        if sw.kind != ("low" if bull else "high"):
+            continue
+        for i in range(sw.confirmed_at + 1, min(len(df), sw.idx + 60)):
+            if (l[i] < sw.price) if bull else (h[i] > sw.price):
+                if i >= last - look - maxb:
+                    events.add(i)
+                break
+    aligned = htf_struct.trend == direction
+    best = None
+    for i in sorted(events):
+        ref = None
+        for x in refs:
+            if x.confirmed_at <= i:
+                ref = x
+        if ref is None:
+            continue
+        ext = l[i] if bull else h[i]
+        j = None
+        for k in range(i, min(len(df), i + maxb)):
+            ext = min(ext, l[k]) if bull else max(ext, h[k])
+            if (c[k] > ref.price) if bull else (c[k] < ref.price):
+                j = k
+                break
+        if j is None:
+            continue
+        gaps = [g for q in range(i, j + 2) for g in fv.get(q, [])]
+        if not gaps:
+            continue
+        g = gaps[-1]
+        t = max(j, g.idx + 1)
+        if t > last or t < last - look:
+            continue
+        if g.mitigated_at is not None and g.mitigated_at <= last:
+            continue
+        entry, ztop, zbot = g.ce, g.top, g.bottom
+        if model == "Unicorn":
+            ks = [k for k in range(ref.idx, max(0, ref.idx - 4), -1) if ((c[k] > o[k]) if bull else (c[k] < o[k]))]
+            if not ks:
+                continue
+            k = ks[0]
+            ztop, zbot = min(max(o[k], c[k]), g.top), max(min(o[k], c[k]), g.bottom)
+            if ztop <= zbot:
+                continue
+            entry = (ztop + zbot) / 2
+        else:
+            if not (in_win(g.idx + 1) and in_win(t)):
+                continue
+        if any(((l[k] <= entry) if bull else (h[k] >= entry)) for k in range(g.idx + 2, last + 1)):
+            continue  # Entry schon erreicht → nur frische Limit-Setups
+        sl = ext - sg * s_cfg["sl_buffer_atr"] * a[i]
+        min_risk = max(s_cfg.get("min_sl_atr", 1.0) * a[last], entry * s_cfg.get("min_sl_pct", 0.25) / 100)
+        if abs(entry - sl) < min_risk:
+            sl = entry - sg * min_risk
+        risk = abs(entry - sl)
+        st = smc.market_structure(df, s_cfg["swing_length"])
+        leg = max(h[i:last + 1]) if bull else min(l[i:last + 1])
+        tps = _targets(df, st, htf_struct, htf_fvgs, cfg, bull, entry, risk, leg, tf_names[1])
+        if not tps:
+            continue
+        kz = _in_killzone(times.iloc[i], s_cfg["killzones_utc"])
+        word = "bullisch" if bull else "bärisch"
+        reasons = [f"{model} {word}",
+                   f"Liquidität {'unter Swing-Tief' if bull else 'über Swing-Hoch'} geholt @ {times.iloc[i]:%H:%M} UTC",
+                   f"MSS {'über' if bull else 'unter'} {ref.price:.6g}",
+                   (f"Breaker + FVG überlappen {zbot:.6g} – {ztop:.6g}" if model == "Unicorn"
+                    else f"FVG {zbot:.6g} – {ztop:.6g} im Silver-Bullet-Fenster")]
+        if aligned:
+            reasons.insert(0, f"HTF-Bias ({tf_names[1]}) {word}")
+        if kz:
+            reasons.append("Sweep in einer Killzone (London/NY)")
+        feats = {"modell": model, "tf": tf_names[0], "trend": "mit" if aligned else "gegen", "zone": "FVG",
+                 "killzone": bool(kz), "symbol": symbol, "richtung": "LONG" if bull else "SHORT"}
+        t0 = times.iloc[i]
+        tag = "SB" if model == "Silver Bullet" else "U"
+        best = Signal(
+            symbol=symbol, direction="LONG" if bull else "SHORT", status="LIMIT",
+            entry=entry, sl=sl, tp1=tps[0][0], tp2=tps[1][0] if len(tps) > 1 else None,
+            tp3=tps[2][0] if len(tps) > 2 else None, tp_src=[x[1] for x in tps],
+            rr=round(abs(tps[0][0] - entry) / risk, 2), score=75,
+            htf_bias=htf_struct.trend, ltf=tf_names[0], htf=tf_names[1],
+            trend_mode="MIT TREND" if aligned else "GEGEN TREND", structure="MSS", model=model,
+            reasons=reasons, sweep_time=t0, features=feats, key=f"{symbol}|{direction}|{tag}|{t0.isoformat()}",
+        )
+    return best   # jüngstes gültiges Setup
+
+
 def _near_tp1(x: Signal, s_cfg: dict):
     """Näheres TP1 (tp1_rr, z. B. 1,5 R) als Teilgewinn; danach SL auf Entry.
     Die bisherigen Ziele TP1/TP2 werden zu TP2/TP3. Mehr Trades enden im Plus oder bei ±0."""
@@ -739,6 +856,8 @@ def analyze(symbol: str, ltf_df: pd.DataFrame, htf_df: pd.DataFrame, cfg: dict, 
             cands.append(_setup_retrace(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands.append(_setup_ote(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
         cands.append(_setup_breaker(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names))
+        cands.append(_setup_flow(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names, "Silver Bullet"))
+        cands.append(_setup_flow(symbol, ltf_df, htf_struct, htf_fvgs, cfg, direction, names, "Unicorn"))
         cands = [x for x in cands if x and not (tf.get("only_limit") and x.status != "LIMIT")]
         # killzone_only / trend_only: true = für alle Modelle, oder eine Liste von Modellen (z.B. [OTE])
         def _rule(key, x):

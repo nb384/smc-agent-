@@ -26,8 +26,8 @@ timeframes:
 # Modell-Vergleich 11.12. (10.10.–09.12., BTC/XRP/ETH/SOL): Breaker/Mitigation 5m 93 Tr, 45 %, +20,3 R ·
 #   OTE 15m in Killzone 27 Tr, 56 %, +12,6 R · Sweep 5m mit Trend +32,0 R (gegen Trend −17,9 R, Killzone-Filter nur +15,1 R)
 # Backtest v4 (90 Tage, BTC+XRP): 15m in Killzone 49 %, +67,6 R · außerhalb Retracement −14,7 R, Sweep −0,2 R → 15m nur Killzone
-  - {ltf: 15m, htf: 4h,  min_score: 70, counter_min_score: 70, killzone_only: true, models: [Sweep, Retracement, OTE, Breaker, Mitigation]}
-  - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, trend_only: [Sweep], models: [Sweep, Breaker, Mitigation]}
+  - {ltf: 15m, htf: 4h,  min_score: 70, counter_min_score: 70, killzone_only: true, models: [Sweep, Retracement, OTE, Breaker, Mitigation, Unicorn]}
+  - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, trend_only: [Sweep], models: [Sweep, Breaker, Mitigation, Silver Bullet]}
   # 1m aus: OTE im 70-Tage-Backtest (29.09.–08.12.) 207 Trades, −10,5 R; auf 5m 85 Trades, −5,4 R
   # - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true, killzone_only: true, models: [OTE]}
 
@@ -47,7 +47,7 @@ active_hours:
 backtest:
   enabled: true
   max_days: 90                 # so viele Tage pro Coin/Timeframe maximal zurück testen
-  version: 5                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
+  version: 6                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
   forward_bars: 1000           # wie lange ein Backtest-Trade höchstens verfolgt wird (Kerzen)
 
 strategy:
@@ -91,6 +91,12 @@ strategy:
   bb_candle_lookback: 6        # Kerzensuche am Swing
   bb_use_wicks: false          # Zone nur Körper (true = inkl. Dochte)
   bb_entry: mid                # mid = Mitte der Zone, edge = nahe Kante
+  # --- Ablaufmodelle (ICT), Test 11.08.–09.12. BTC/XRP/ETH/SOL ---
+  sb_model: true               # Silver Bullet: Liquidität geholt → MSS → FVG im Zeitfenster (169 Tr, 49 %, +31 R)
+  sb_tfs: [5m]
+  sb_windows_utc: [[8, 9]]     # nur London-Fenster (3–4 Uhr New York, Winterzeit); NY-Fenster waren negativ
+  unicorn_model: true          # Unicorn: Breaker + FVG überlappen nach Sweep + MSS (15m Killzone: 96 Tr, 52 %, +32 R)
+  unicorn_tfs: [15m]
   # --- Supply & Demand (Base + starker Abflug) ---
   supply_demand: true          # frische S/D-Zonen als Konfluenz (+7, auf HTF +10) und gegenläufige als Ziele
   sd_depart_atr: 1.3           # Abflug-Kerze: Körper >= x ATR
