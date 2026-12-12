@@ -302,77 +302,7 @@
     "5m|BTCUSDT|bull|B|2026-12-12T13:20:00+00:00": "2026-12-12T13:55:58.767749+00:00",
     "15m|XRPUSDT|bull|R|2026-12-12T09:45:00+00:00": "2026-12-12T14:15:27.372542+00:00"
   },
-  "open": {
-    "5m|BTCUSDT|bull|2026-12-12T12:00:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": true,
-      "ltf": "5m",
-      "entry": 47707.875,
-      "sl": 47546.854671660636,
-      "tps": [
-        47949.405492509046,
-        48080.84,
-        48168.0
-      ],
-      "miss": 48080.84,
-      "stage": "wait",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 673,
-      "features": {
-        "modell": "Sweep",
-        "tf": "5m",
-        "trend": "mit",
-        "struktur": "MSS",
-        "zone": "FVG",
-        "price_action": true,
-        "equal_level": false,
-        "killzone": true,
-        "sd_zone": "keine",
-        "symbol": "BTCUSDT",
-        "richtung": "LONG"
-      },
-      "created": "2026-12-12T13:25:59.189169+00:00",
-      "last_ts": "2026-12-12T14:10:00+00:00"
-    },
-    "15m|XRPUSDT|bull|R|2026-12-12T09:45:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": true,
-      "ltf": "15m",
-      "entry": 0.7805,
-      "sl": 0.7775621828046511,
-      "tps": [
-        0.7849067257930233,
-        0.7865,
-        0.787
-      ],
-      "miss": 0.7865,
-      "stage": "wait",
-      "near_sent": false,
-      "hits": 0,
-      "be": false,
-      "msg_id": 675,
-      "features": {
-        "modell": "Retracement",
-        "tf": "15m",
-        "trend": "gegen",
-        "struktur": "BOS",
-        "zone": "OB",
-        "sweep": false,
-        "htf_fvg": true,
-        "killzone": true,
-        "discount": true,
-        "starker_impuls": false,
-        "sd_zone": "keine",
-        "ote": true,
-        "symbol": "XRPUSDT",
-        "richtung": "LONG"
-      },
-      "created": "2026-12-12T14:15:27.372723+00:00",
-      "last_ts": null
-    }
-  },
+  "open": {},
   "closed_total": 106,
   "history": [
     {
@@ -17731,6 +17661,18 @@
     {
       "t": "2026-12-12T14:15:27.372733+00:00",
       "ev": "signal",
+      "sym": "XRPUSDT",
+      "tf": "15m"
+    },
+    {
+      "t": "2026-12-12T14:20:24.533862+00:00",
+      "ev": "missed",
+      "sym": "BTCUSDT",
+      "tf": "5m"
+    },
+    {
+      "t": "2026-12-12T14:20:28.014284+00:00",
+      "ev": "missed",
       "sym": "XRPUSDT",
       "tf": "15m"
     }
