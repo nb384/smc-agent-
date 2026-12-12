@@ -305,39 +305,6 @@
     "5m|BTCUSDT|bull|B|2026-12-12T14:20:00+00:00": "2026-12-12T16:02:22.071457+00:00"
   },
   "open": {
-    "5m|XRPUSDT|bull|2026-12-12T13:40:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": true,
-      "ltf": "5m",
-      "entry": 0.78425,
-      "sl": 0.7819175132798497,
-      "tps": [
-        0.7877487300802255,
-        0.7907,
-        0.7959
-      ],
-      "miss": 0.7907,
-      "stage": "active",
-      "near_sent": true,
-      "hits": 1,
-      "be": true,
-      "msg_id": 678,
-      "features": {
-        "modell": "Sweep",
-        "tf": "5m",
-        "trend": "mit",
-        "struktur": "MSS",
-        "zone": "FVG",
-        "price_action": false,
-        "equal_level": false,
-        "killzone": true,
-        "sd_zone": "keine",
-        "symbol": "XRPUSDT",
-        "richtung": "LONG"
-      },
-      "created": "2026-12-12T14:25:28.427436+00:00",
-      "last_ts": "2026-12-12T16:40:00+00:00"
-    },
     "5m|BTCUSDT|bull|B|2026-12-12T14:20:00+00:00": {
       "symbol": "BTCUSDT",
       "long": true,
@@ -367,10 +334,10 @@
         "richtung": "LONG"
       },
       "created": "2026-12-12T16:02:22.071636+00:00",
-      "last_ts": "2026-12-12T16:40:00+00:00"
+      "last_ts": "2026-12-12T16:45:00+00:00"
     }
   },
-  "closed_total": 106,
+  "closed_total": 107,
   "history": [
     {
       "f": {},
@@ -17042,6 +17009,24 @@
       "outcome": "loss",
       "r": -1.0,
       "closed": "2026-12-12T13:10:32.977254+00:00"
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "zone": "FVG",
+        "price_action": false,
+        "equal_level": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 0.5,
+      "closed": "2026-12-12T16:50:23.177550+00:00"
     }
   ],
   "last_report_n": 99,
