@@ -294,9 +294,47 @@
     "15m|BTCUSDT|bull|R|2026-12-11T15:00:00+00:00": "2026-12-11T16:30:04.281418+00:00",
     "5m|BTCUSDT|bear|2026-12-11T15:50:00+00:00": "2026-12-11T16:50:05.556583+00:00",
     "15m|BTCUSDT|bear|R|2026-12-11T11:15:00+00:00": "2026-12-11T17:45:28.226721+00:00",
-    "5m|BTCUSDT|bull|2026-12-12T08:00:00+00:00": "2026-12-12T09:00:37.432036+00:00"
+    "5m|BTCUSDT|bull|2026-12-12T08:00:00+00:00": "2026-12-12T09:00:37.432036+00:00",
+    "15m|BTCUSDT|bull|R|2026-12-12T08:15:00+00:00": "2026-12-12T09:45:06.128769+00:00"
   },
-  "open": {},
+  "open": {
+    "15m|BTCUSDT|bull|R|2026-12-12T08:15:00+00:00": {
+      "symbol": "BTCUSDT",
+      "long": true,
+      "ltf": "15m",
+      "entry": 47542.72,
+      "sl": 47365.81243216026,
+      "tps": [
+        47808.08135175961,
+        48008.02,
+        48042.44
+      ],
+      "miss": 48008.02,
+      "stage": "wait",
+      "near_sent": true,
+      "hits": 0,
+      "be": false,
+      "msg_id": 668,
+      "features": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "created": "2026-12-12T09:45:06.128940+00:00",
+      "last_ts": null
+    }
+  },
   "closed_total": 105,
   "history": [
     {
@@ -17603,6 +17641,12 @@
       "ev": "missed",
       "sym": "BTCUSDT",
       "tf": "5m"
+    },
+    {
+      "t": "2026-12-12T09:45:06.128950+00:00",
+      "ev": "signal",
+      "sym": "BTCUSDT",
+      "tf": "15m"
     }
   ],
   "bt": {
