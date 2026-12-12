@@ -14859,6 +14859,63 @@
       "r": 1.43,
       "closed": "2026-09-23T12:00:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "price_action": false,
+        "equal_level": false,
+        "killzone": false,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 2.0,
+      "closed": "2026-09-22T13:35:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "price_action": false,
+        "equal_level": false,
+        "killzone": false,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 2.24,
+      "closed": "2026-09-22T13:50:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "zone": "FVG",
+        "price_action": false,
+        "equal_level": false,
+        "killzone": false,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 2.05,
+      "closed": "2026-09-23T03:35:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -15507,20 +15564,20 @@
       "BTCUSDT|15m": "2026-09-22T00:00:00+00:00",
       "BTCUSDT|5m": "2026-09-22T00:00:00+00:00",
       "XRPUSDT|15m": "2026-09-22T00:00:00+00:00",
-      "XRPUSDT|5m": "2026-09-23T00:00:00+00:00"
+      "XRPUSDT|5m": "2026-09-22T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 77,
       "BTCUSDT|5m": 77,
       "XRPUSDT|15m": 77,
-      "XRPUSDT|5m": 76
+      "XRPUSDT|5m": 77
     }
   },
   "bt_night": {
-    "units": 307,
-    "trades": 620,
-    "wins": 265,
-    "r": 60.44009511929831,
-    "signals": 1341
+    "units": 308,
+    "trades": 623,
+    "wins": 268,
+    "r": 66.72870343535749,
+    "signals": 1344
   }
 }
