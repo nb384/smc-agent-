@@ -13664,6 +13664,28 @@
       "r": -1.0,
       "closed": "2026-09-28T12:05:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 0.5,
+      "closed": "2026-09-28T17:15:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -14311,21 +14333,21 @@
     "cursor": {
       "BTCUSDT|15m": "2026-09-28T00:00:00+00:00",
       "BTCUSDT|5m": "2026-09-28T00:00:00+00:00",
-      "XRPUSDT|15m": "2026-09-29T00:00:00+00:00",
+      "XRPUSDT|15m": "2026-09-28T00:00:00+00:00",
       "XRPUSDT|5m": "2026-09-29T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 71,
       "BTCUSDT|5m": 71,
-      "XRPUSDT|15m": 70,
+      "XRPUSDT|15m": 71,
       "XRPUSDT|5m": 70
     }
   },
   "bt_night": {
-    "units": 282,
-    "trades": 562,
-    "wins": 238,
-    "r": 55.81261651986222,
-    "signals": 1228
+    "units": 283,
+    "trades": 563,
+    "wins": 239,
+    "r": 56.31261651986222,
+    "signals": 1231
   }
 }
