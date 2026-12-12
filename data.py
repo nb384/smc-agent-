@@ -17,6 +17,7 @@ FAPI = "https://fapi.binance.com/fapi/v1/klines"
 SPOT = "https://data-api.binance.vision/api/v3/klines"
 DEFAULT_EXCHANGE = "binance"   # wird vom Agenten auf cfg["exchange"] gesetzt (für fetch_range im Backtest)
 _noted = set()
+LAST_SOURCE = None   # zuletzt genutzte Kursquelle (wird in state.json vermerkt)
 _down = {}   # Quelle → Zahl der Fehlschläge in diesem Lauf (nach 3 Fehlern wird sie übersprungen)
 
 
@@ -94,6 +95,8 @@ def fetch_with_fallback(exchange: str, symbol: str, timeframe: str, limit: int =
         try:
             df = fetch_ohlcv(ex, symbol, timeframe, limit)
             if len(df) >= 100:
+                global LAST_SOURCE
+                LAST_SOURCE = ex
                 if ex != exchange:
                     _note(f"⚠️ Kursdaten: {exchange} nicht erreichbar ({' | '.join(errors)[:160]}) → nutze {ex}")
                 else:
