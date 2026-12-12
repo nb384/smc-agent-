@@ -304,40 +304,8 @@
     "5m|XRPUSDT|bull|2026-12-12T13:40:00+00:00": "2026-12-12T14:25:28.427253+00:00",
     "5m|BTCUSDT|bull|B|2026-12-12T14:20:00+00:00": "2026-12-12T16:02:22.071457+00:00"
   },
-  "open": {
-    "5m|BTCUSDT|bull|B|2026-12-12T14:20:00+00:00": {
-      "symbol": "BTCUSDT",
-      "long": true,
-      "ltf": "5m",
-      "entry": 47788.45,
-      "sl": 47668.978875,
-      "tps": [
-        47967.65668749999,
-        48293.0,
-        48750.0
-      ],
-      "miss": 48293.0,
-      "stage": "active",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 681,
-      "features": {
-        "modell": "Mitigation",
-        "tf": "5m",
-        "trend": "mit",
-        "struktur": "CHoCH",
-        "htf_fvg": true,
-        "killzone": true,
-        "sd_zone": "keine",
-        "symbol": "BTCUSDT",
-        "richtung": "LONG"
-      },
-      "created": "2026-12-12T16:02:22.071636+00:00",
-      "last_ts": "2026-12-12T18:16:00+00:00"
-    }
-  },
-  "closed_total": 107,
+  "open": {},
+  "closed_total": 108,
   "history": [
     {
       "f": {},
@@ -17027,6 +16995,22 @@
       "outcome": "win",
       "r": 0.5,
       "closed": "2026-12-12T16:50:23.177550+00:00"
+    },
+    {
+      "f": {
+        "modell": "Mitigation",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "htf_fvg": true,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-12-12T18:18:15.281607+00:00"
     }
   ],
   "last_report_n": 99,
