@@ -55,14 +55,17 @@ def update(state: dict, symbol: str, cache: dict, fetch, cfg: dict, notifier):
     mine = {k: p for k, p in open_.items() if p["symbol"] == symbol}
     if not mine:
         return
-    tf = "1m" if "1m" in cache else min(cache, key=lambda t: _TF_MIN.get(t, 999), default=None)
-    if tf is None or _TF_MIN.get(tf, 999) > 15:
+    # Immer mit 1m-Kerzen verfolgen: Entry, TP, SL und "verpasst" genau und ohne Verzögerung.
+    # Nur wenn 1m nicht ladbar ist, auf den kleinsten schon geladenen Timeframe (max. 15m) ausweichen.
+    if "1m" not in cache:
         try:
             cache["1m"] = fetch(cfg["exchange"], symbol, "1m", 300)
-            tf = "1m"
         except Exception as e:
-            print(f"[{symbol}] Tracking-Daten fehlen: {e}")
-            return
+            print(f"[{symbol}] 1m-Daten fehlen: {e}")
+    tf = "1m" if "1m" in cache else min(cache, key=lambda t: _TF_MIN.get(t, 999), default=None)
+    if tf is None or _TF_MIN.get(tf, 999) > 15:
+        print(f"[{symbol}] Tracking-Daten fehlen")
+        return
     df = cache[tf]
     be_on = t_cfg.get("breakeven_after_tp1", True)
     near_mult = t_cfg.get("approach_risk_mult", 1.0)
