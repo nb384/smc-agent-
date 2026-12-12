@@ -17763,6 +17763,8 @@
     }
   },
   "bt_night": {},
-  "datenquelle": "binance_futures",
-  "datenquelle_fehler": {}
+  "datenquelle": "okx_swap",
+  "datenquelle_fehler": {
+    "binance_futures": "451 Client Error:  for url: https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=5m&limit=301"
+  }
 }
