@@ -325,7 +325,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T16:27:08.548276+00:00",
-      "last_ts": "2026-12-12T00:29:00+00:00"
+      "last_ts": "2026-12-12T00:30:00+00:00"
     }
   },
   "closed_total": 105,
@@ -10466,6 +10466,50 @@
       "r": -1.0,
       "closed": "2026-10-20T00:15:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": true,
+        "discount": false,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": false,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 2.3,
+      "closed": "2026-10-19T14:00:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 0.5,
+      "closed": "2026-10-19T15:15:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -11107,21 +11151,21 @@
     "cursor": {
       "BTCUSDT|15m": "2026-10-19T00:00:00+00:00",
       "BTCUSDT|5m": "2026-10-19T00:00:00+00:00",
-      "XRPUSDT|15m": "2026-10-20T00:00:00+00:00",
+      "XRPUSDT|15m": "2026-10-19T00:00:00+00:00",
       "XRPUSDT|5m": "2026-10-20T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 50,
       "BTCUSDT|5m": 50,
-      "XRPUSDT|15m": 49,
+      "XRPUSDT|15m": 50,
       "XRPUSDT|5m": 49
     }
   },
   "bt_night": {
-    "units": 198,
-    "trades": 402,
-    "wins": 169,
-    "r": 32.91748928791525,
-    "signals": 858
+    "units": 199,
+    "trades": 404,
+    "wins": 171,
+    "r": 35.71600572864703,
+    "signals": 860
   }
 }
