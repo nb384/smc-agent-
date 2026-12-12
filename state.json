@@ -13947,6 +13947,59 @@
       "r": -1.0,
       "closed": "2026-09-26T17:30:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "price_action": true,
+        "equal_level": false,
+        "killzone": false,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 0.5,
+      "closed": "2026-09-26T03:10:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Breaker",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-09-26T08:40:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Mitigation",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "htf_fvg": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 0.5,
+      "closed": "2026-09-26T14:50:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -14595,20 +14648,20 @@
       "BTCUSDT|15m": "2026-09-26T00:00:00+00:00",
       "BTCUSDT|5m": "2026-09-26T00:00:00+00:00",
       "XRPUSDT|15m": "2026-09-26T00:00:00+00:00",
-      "XRPUSDT|5m": "2026-09-27T00:00:00+00:00"
+      "XRPUSDT|5m": "2026-09-26T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 73,
       "BTCUSDT|5m": 73,
       "XRPUSDT|15m": 73,
-      "XRPUSDT|5m": 72
+      "XRPUSDT|5m": 73
     }
   },
   "bt_night": {
-    "units": 291,
-    "trades": 576,
-    "wins": 244,
-    "r": 55.8562333963531,
-    "signals": 1260
+    "units": 292,
+    "trades": 579,
+    "wins": 246,
+    "r": 55.85623339635308,
+    "signals": 1264
   }
 }
