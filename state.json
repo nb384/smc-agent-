@@ -325,7 +325,7 @@
         "richtung": "SHORT"
       },
       "created": "2026-12-11T16:27:08.548276+00:00",
-      "last_ts": "2026-12-12T00:25:00+00:00"
+      "last_ts": "2026-12-12T00:26:00+00:00"
     }
   },
   "closed_total": 105,
@@ -10282,6 +10282,94 @@
       "r": 0.75,
       "closed": "2026-10-21T02:10:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "win",
+      "r": 2.6,
+      "closed": "2026-10-20T01:00:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-20T03:45:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-20T14:00:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": false,
+        "htf_fvg": true,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "4h",
+        "ote": true,
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-21T07:45:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -10923,21 +11011,21 @@
     "cursor": {
       "BTCUSDT|15m": "2026-10-20T00:00:00+00:00",
       "BTCUSDT|5m": "2026-10-20T00:00:00+00:00",
-      "XRPUSDT|15m": "2026-10-21T00:00:00+00:00",
+      "XRPUSDT|15m": "2026-10-20T00:00:00+00:00",
       "XRPUSDT|5m": "2026-10-21T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 49,
       "BTCUSDT|5m": 49,
-      "XRPUSDT|15m": 48,
+      "XRPUSDT|15m": 49,
       "XRPUSDT|5m": 48
     }
   },
   "bt_night": {
-    "units": 194,
-    "trades": 393,
-    "wins": 166,
-    "r": 32.58699904740636,
-    "signals": 839
+    "units": 195,
+    "trades": 397,
+    "wins": 167,
+    "r": 32.18927474027482,
+    "signals": 844
   }
 }
