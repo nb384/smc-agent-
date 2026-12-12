@@ -17085,22 +17085,22 @@
     "version": 4,
     "cursor": {
       "BTCUSDT|15m": "2026-09-12T00:00:00+00:00",
-      "BTCUSDT|5m": "2026-09-13T00:00:00+00:00",
+      "BTCUSDT|5m": "2026-09-12T00:00:00+00:00",
       "XRPUSDT|15m": "2026-09-13T00:00:00+00:00",
       "XRPUSDT|5m": "2026-09-13T00:00:00+00:00"
     },
     "days": {
       "BTCUSDT|15m": 87,
-      "BTCUSDT|5m": 86,
+      "BTCUSDT|5m": 87,
       "XRPUSDT|15m": 86,
       "XRPUSDT|5m": 86
     }
   },
   "bt_night": {
-    "units": 345,
+    "units": 346,
     "trades": 698,
     "wins": 301,
     "r": 92.93491693248036,
-    "signals": 1503
+    "signals": 1504
   }
 }
