@@ -1,8 +1,9 @@
 //@version=6
-// SMC Agent v4.10 – Marktstruktur (HH/HL/LH/LL, BOS, CHoCH, MSS), FVG, Order Blocks, EQH/EQL
+// SMC Agent v4.11 – Marktstruktur (HH/HL/LH/LL, BOS, CHoCH, MSS), FVG, Order Blocks, EQH/EQL
 // + Modell A: Liquidity Sweep → CHoCH/MSS/BOS → FVG-Entry (Price-Action-Bestätigung)
 // + Modell B: Impuls mit Strukturbruch → Rücklauf in den Order Block am Ursprung (Entry an der Zonen-Kante)
 // + Modell C: OTE · Modell D: Breaker / Mitigation Block · TP1 als Teilgewinn bei 1,5 R (wie der Bot)
+// + Modell E: Silver Bullet (Sweep → MSS → FVG im Zeitfenster) · Modell F: Unicorn (Breaker + FVG überlappen)
 indicator("SMC Agent v4.10 – Struktur · FVG · OB · Setups", shorttitle = "SMC Agent v4.10", overlay = true,
      max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500)
 
@@ -23,7 +24,7 @@ string entryMode  = input.string("CE (50 %)", "Entry im FVG", options = ["CE (50
 float  minRR      = input.float(2.0, "Min. CRV zu TP1", minval = 0.5, step = 0.1, group = G2)
 float  slBuf      = input.float(0.15, "SL-Puffer (× ATR)", minval = 0, step = 0.05, group = G2)
 float  fvgMin     = input.float(0.1, "Min. FVG-Größe (× ATR)", minval = 0, step = 0.05, group = G2)
-bool   scoreAuto  = input.bool(true, "Wie der Bot: Score, Modelle & Killzone je Timeframe (15m: ab 70 · 5m: nur Sweep in Killzone · 1m: aus)", group = G2)
+bool   scoreAuto  = input.bool(true, "Wie der Bot: Score, Modelle & Filter je Timeframe (15m: alle Modelle nur in Killzone · 5m: Sweep mit Trend, Breaker/Mitigation, Silver Bullet · 1m: aus)", group = G2)
 int    minScoreIn = input.int(60, "Min. Score MIT Trend (wenn nicht automatisch)", minval = 0, maxval = 100, group = G2)
 bool   counterOn  = input.bool(true, "Gegen-Trend-Setups erlauben", group = G2)
 int    counterIn  = input.int(55, "Min. Score GEGEN Trend (wenn nicht automatisch)", minval = 0, maxval = 100, group = G2)
@@ -52,12 +53,22 @@ float  tp1RR      = input.float(1.5, "TP1 als Teilgewinn bei x R (danach SL auf 
 bool   bbOn       = input.bool(true, "Modell D: Breaker / Mitigation Block", group = G2)
 int    bbLen      = input.int(5, "Modell D: Swing-Länge", minval = 2, group = G2)
 int    bbLook     = input.int(6, "Modell D: Kerzensuche am Swing", minval = 1, maxval = 20, group = G2)
-// Wie der Bot (Backtest 70 Tage): 15m Sweep/Retracement/Breaker/Mitigation · 5m nur Sweep · 1m aus · OTE aus
+bool   sbOn       = input.bool(true, "Modell E: Silver Bullet (Sweep → MSS → FVG im Zeitfenster)", group = G2)
+string sbWin      = input.session("0800-0900", "Modell E: Silver-Bullet-Fenster (UTC; Sommerzeit: 0700-0800)", group = G2)
+bool   uniOn      = input.bool(true, "Modell F: Unicorn (Breaker + FVG überlappen nach Sweep + MSS)", group = G2)
+// Wie der Bot (Stand 12.12.): 15m Sweep/Retracement/OTE/Breaker/Mitigation/Unicorn, alle nur in der Killzone ·
+// 5m Sweep (nur mit dem Trend), Breaker/Mitigation, Silver Bullet (London-Fenster), nur frische Limit-Setups · 1m aus
+bool   is15   = tfSec > 300
+bool   is5    = tfSec > 60 and tfSec <= 300
 bool   useA   = not scoreAuto or tfSec > 60
-bool   useB   = retrOn and (not scoreAuto or tfSec > 300)
-bool   useC   = oteOn and not scoreAuto
-bool   useD   = bbOn and (not scoreAuto or tfSec > 300)
-bool   kzOnly = scoreAuto and tfSec <= 300
+bool   useB   = retrOn and (not scoreAuto or is15)
+bool   useC   = oteOn and (not scoreAuto or is15)
+bool   useD   = bbOn and (not scoreAuto or tfSec > 60)
+bool   useE   = sbOn and (not scoreAuto or is5)
+bool   useF   = uniOn and (not scoreAuto or is15)
+bool   kzOnly = scoreAuto and is15
+bool   aTrend = scoreAuto and is5       // Sweep auf 5m nur MIT dem HTF-Trend
+bool   onlyLm = scoreAuto and is5       // 5m: nur Setups, deren Entry noch nicht erreicht ist
 
 string G3 = "Killzones (UTC)"
 string kzLon = input.session("0700-1000", "London", group = G3)
@@ -170,6 +181,7 @@ int htfTrend = nz(htfTrendRaw)
 // ═════════════ Hilfsfunktionen ═════════════
 float atr  = ta.atr(14)
 bool  inKz = not na(time(timeframe.period, kzLon, "UTC")) or not na(time(timeframe.period, kzNy, "UTC"))
+bool  inSb = not na(time(timeframe.period, sbWin, "UTC"))
 
 fmt(float x) => str.tostring(x, format.mintick)
 
@@ -550,7 +562,7 @@ pickTP(int dir, array<float> liq, float leg, float e, float risk, float fibRng =
 // ═════════════ Setup-Logik ═════════════
 // Eine Funktion für beide Richtungen: Short wird als gespiegelter Long berechnet
 // (Preise × -1). dir * x rechnet zwischen gespiegelt und echt um.
-run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, float hT, float hB) =>
+run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, float hT, float hB, bool sbNow) =>
     color col = dir == 1 ? cBull : cBear
     float h = dir == 1 ? high : -low
     float l = dir == 1 ? low : -high
@@ -716,7 +728,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
     if not na(brkBar) and not na(swpBar) and (hasF or bar_index >= brkBar + 2)
         bool aligned = htfTrend == dir
         bool pa      = paPin or paEng
-        bool allowed = useA and (not kzOnly or swpKz) and (aligned or (counterOn and brkK != "BOS" and (pa or not counterPA)))
+        bool allowed = useA and (not kzOnly or swpKz) and (aligned or (not aTrend and counterOn and brkK != "BOS" and (pa or not counterPA)))
         if allowed
             int   len   = bar_index - swpBar
             float lo    = l
@@ -1123,7 +1135,7 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
             bool  mssD    = dispSince(dSl1B, dir)
             string sdD    = sdHit(dir, dTop, dBot, dSl1B)
             bool  okTrend = aligned or (counterOn and (isBrk or poi))
-            if eD > slD and okTrend and not (kzOnly and not kzNow)
+            if eD > slD and okTrend and not (kzOnly and not kzNow) and not (onlyLm and l <= eD)
                 [tp1, tp2, tp3, s1, s2, s3, tM] = pickTP(dir, pool, legD, eD, eD - slD)
                 int score = 25 + (aligned ? 20 : 0) + (isBrk ? 15 : 10) + (mssD ? 5 : 0) + (poi ? 10 : 0) + (kzNow ? 5 : 0)
                      + (sdD == "HTF" ? 10 : sdD == "LTF" ? 7 : 0)
@@ -1152,10 +1164,120 @@ run(int dir, bool brkNow, string kind, bool kzNow, int brkFrom, string lblKind, 
                          + (sdD == "" ? "" : ", in " + (sdD == "HTF" ? htfName + " " : "") + (dir == 1 ? "Demand" : "Supply"))
                     aSet := emitSetup(dir, nmD, aligned, mssD ? "MSS" : "CHoCH", score, eD, slD, tp1, tp2, tp3, s1, s2, s3, dTop, dBot, bar_index - dFound, why)
 
+    // ── Modell E/F: Ablaufmodelle wie der Bot (_setup_flow) ──
+    // Swing-Tief wird unterschritten (Liquidität) → Close über das letzte bestätigte Swing-Hoch (MSS) innerhalb
+    // weniger Kerzen → FVG im Impuls. E: Silver Bullet = FVG und Setup im Zeitfenster, Entry FVG-Mitte.
+    // F: Unicorn = Breaker (letzte Aufwärtskerze am gebrochenen Hoch) überlappt das FVG, Entry Mitte der Überlappung.
+    var float xRef  = na
+    var int   xRefB = na
+    var float xSwL  = na
+    var int   xSwLB = na
+    var bool  xTkn  = true
+    var int   xEvB  = na
+    var float xExt  = na
+    var float xAtr  = na
+    var bool  xKz   = false
+    var float xR    = na
+    var int   xRB   = na
+    var int   xMss  = na
+    var float xFT   = na
+    var float xFB   = na
+    var int   xFX   = na
+    int xMax = tfSec <= 60 ? 30 : tfSec <= 300 ? 20 : 16
+    if not na(ph)
+        xRef  := ph
+        xRefB := bar_index - swingLen
+    if not na(pl)
+        xSwL  := pl
+        xSwLB := bar_index - swingLen
+        xTkn  := false
+    if (useE or useF) and not xTkn and not na(xSwL) and l < xSwL
+        xTkn := true
+        if bar_index - xSwLB <= 60 and not na(xRef)
+            xEvB := bar_index
+            xExt := l
+            xAtr := atr
+            xKz  := kzNow
+            xR   := xRef
+            xRB  := xRefB
+            xMss := na
+            xFT  := na
+            xFB  := na
+    if not na(xEvB) and na(xMss) and bar_index - xEvB >= xMax
+        xEvB := na    // kein MSS rechtzeitig
+    if not na(xEvB) and not na(xMss) and bar_index > xMss + 2
+        xEvB := na    // kein FVG bis 2 Kerzen nach dem MSS
+    if not na(xEvB)
+        if na(xMss)
+            xExt := math.min(xExt, l)
+        // FVG (gespiegelt bullisch) mit mittlerer Kerze ab dem Sweep
+        if l > gapLo and (l - gapLo) >= fvgMin * atr and bar_index - 1 >= xEvB and (na(xMss) or bar_index <= xMss + 2)
+            xFT := l
+            xFB := gapLo
+            xFX := bar_index - 1
+        if na(xMss) and c > xR
+            xMss := bar_index
+    if not na(xEvB) and not na(xMss) and not na(xFT)
+        bool  aligned = htfTrend == dir
+        float slX     = xExt - slBuf * xAtr
+        int   n0      = bar_index - xFX
+        for m = 0 to 1
+            bool isU = m == 1
+            if (isU and useF and (not kzOnly or xKz)) or (not isU and useE and sbNow and sbNow[n0 - 1])
+                float zT = xFT
+                float zB = xFB
+                bool  ok = true
+                if isU
+                    int  rk = -1
+                    int  b0 = bar_index - xRB
+                    if b0 + 3 <= 100
+                        for k = b0 to b0 + 3
+                            if c[k] > o[k]
+                                rk := k
+                                break
+                    if rk < 0
+                        ok := false
+                    else
+                        zT := math.min(math.max(o[rk], c[rk]), xFT)
+                        zB := math.max(math.min(o[rk], c[rk]), xFB)
+                        ok := zT > zB
+                float eX = (zT + zB) / 2
+                if ok
+                    for k = 0 to math.max(n0 - 2, 0)
+                        if l[k] <= eX
+                            ok := false
+                            break
+                float minR = math.max(atr, math.abs(eX) * 0.0025)
+                float sl2  = eX - slX < minR ? eX - minR : slX
+                if ok and eX > sl2 and not (act and aBar >= xEvB)
+                    float legX = h
+                    for k = 0 to math.min(bar_index - xEvB, 100)
+                        legX := math.max(legX, h[k])
+                    [tp1, tp2, tp3, s1, s2, s3, tM] = pickTP(dir, pool, legX, eX, eX - sl2)
+                    if not na(tp1)
+                        if not na(aSet)
+                            if histMode == "Nur offene" or histMode == "Letztes je Richtung"
+                                delSetup(aSet)
+                            else if act and not na(aSet.main)
+                                aSet.main.set_text(aSet.main.get_text() + "\n(ersetzt)")
+                        string nmX = isU ? "Unicorn" : "Silver Bullet"
+                        act     := true
+                        touched := false
+                        aBar    := bar_index
+                        aE      := eX
+                        aSL     := sl2
+                        aTP     := tp1
+                        aMiss   := tM
+                        string why = (aligned ? "HTF-Bias, " : "GEGEN HTF-Bias, ") + nmX + ": Liquidität geholt, MSS, "
+                             + (isU ? "Breaker + FVG überlappen" : "FVG im Silver-Bullet-Fenster") + (xKz ? ", Killzone" : "")
+                        aSet := emitSetup(dir, nmX, aligned, "MSS", 75, eX, sl2, tp1, tp2, tp3, s1, s2, s3, zT, zB, xFX - 1, why)
+                        break
+        xEvB := na
+
     [act, touched]
 
-[longAct, longTouched]   = run(1, bullBrk, brkKind, inKz, sHBar, brkLbl, htfBullT, htfBullB)
-[shortAct, shortTouched] = run(-1, bearBrk, brkKind, inKz, sLBar, brkLbl, -htfBearB, -htfBearT)
+[longAct, longTouched]   = run(1, bullBrk, brkKind, inKz, sHBar, brkLbl, htfBullT, htfBullB, inSb)
+[shortAct, shortTouched] = run(-1, bearBrk, brkKind, inKz, sLBar, brkLbl, -htfBearB, -htfBearT, inSb)
 
 // ═════════════ Status-Tabelle ═════════════
 var table tb = table.new(position.top_right, 2, 6, bgcolor = color.new(color.black, 25), border_width = 1)
@@ -1176,5 +1298,6 @@ if showTable and barstate.islast
     table.cell(tb, 0, 4, "Gegen-Trend", text_color = color.white, text_size = size.small)
     table.cell(tb, 1, 4, counterOn ? "an (ab " + str.tostring(counterMin) + ")" : "aus", text_color = color.orange, text_size = size.small)
     table.cell(tb, 0, 5, "Modelle", text_color = color.white, text_size = size.small)
-    string mdl = (useA ? "Sweep " : "") + (useB ? "Retr. " : "") + (useC ? "OTE " : "") + (useD ? "Breaker/Mitig. " : "") + (kzOnly ? "· nur Killzone" : "")
+    string mdl = (useA ? (aTrend ? "Sweep (Trend) " : "Sweep ") : "") + (useB ? "Retr. " : "") + (useC ? "OTE " : "") + (useD ? "Breaker/Mitig. " : "")
+         + (useE ? "Silver Bullet " : "") + (useF ? "Unicorn " : "") + (kzOnly ? "· nur Killzone" : "")
     table.cell(tb, 1, 5, mdl, text_color = color.white, text_size = size.small)
