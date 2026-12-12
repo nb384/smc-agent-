@@ -333,42 +333,10 @@
         "richtung": "LONG"
       },
       "created": "2026-12-12T09:45:06.128940+00:00",
-      "last_ts": "2026-12-12T13:00:00+00:00"
-    },
-    "5m|XRPUSDT|bear|2026-12-12T12:10:00+00:00": {
-      "symbol": "XRPUSDT",
-      "long": false,
-      "ltf": "5m",
-      "entry": 0.7828999999999999,
-      "sl": 0.78485725,
-      "tps": [
-        0.7799641249999999,
-        0.7788
-      ],
-      "miss": 0.7788,
-      "stage": "active",
-      "near_sent": true,
-      "hits": 0,
-      "be": false,
-      "msg_id": 669,
-      "features": {
-        "modell": "Sweep",
-        "tf": "5m",
-        "trend": "mit",
-        "struktur": "MSS",
-        "zone": "OB",
-        "price_action": false,
-        "equal_level": false,
-        "killzone": true,
-        "sd_zone": "keine",
-        "symbol": "XRPUSDT",
-        "richtung": "SHORT"
-      },
-      "created": "2026-12-12T12:40:32.993106+00:00",
-      "last_ts": "2026-12-12T13:00:00+00:00"
+      "last_ts": "2026-12-12T13:05:00+00:00"
     }
   },
-  "closed_total": 105,
+  "closed_total": 106,
   "history": [
     {
       "f": {},
@@ -17022,6 +16990,24 @@
       "r": -1.0,
       "closed": "2026-09-09T15:00:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "5m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "zone": "OB",
+        "price_action": false,
+        "equal_level": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "XRPUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-12-12T13:10:32.977254+00:00"
     }
   ],
   "last_report_n": 99,
