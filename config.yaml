@@ -1,8 +1,8 @@
 # ===== SMC Trading Agent – Konfiguration =====
 
 # Börse für Kursdaten (öffentliche API, kein Account/Key nötig)
-# Optionen: binance, bybit, okx
-exchange: binance
+# Optionen: binance_futures, binance (Spot), bybit, okx
+exchange: binance_futures   # Perpetual-Futures (wie BTCUSDT.P in TradingView); fällt bei Sperre automatisch auf Binance Spot zurück
 
 # Coins, die gescannt werden (Binance-Schreibweise, z.B. BTCUSDT)
 symbols:
@@ -47,7 +47,7 @@ active_hours:
 backtest:
   enabled: true
   max_days: 90                 # so viele Tage pro Coin/Timeframe maximal zurück testen
-  version: 6                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
+  version: 7                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
   forward_bars: 1000           # wie lange ein Backtest-Trade höchstens verfolgt wird (Kerzen)
 
 strategy:

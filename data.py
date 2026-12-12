@@ -11,6 +11,21 @@ _TF_KRAKEN = {"1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240, "1d":
 
 COLS = ["time", "open", "high", "low", "close", "volume"]
 
+# Binance USDⓈ-M Futures (Perpetual, z.B. BTCUSDT.P in TradingView). Ist die Futures-API nicht erreichbar
+# (Binance sperrt sie für manche Server-Standorte), wird automatisch auf Binance Spot zurückgefallen.
+FAPI = "https://fapi.binance.com/fapi/v1/klines"
+SPOT = "https://data-api.binance.vision/api/v3/klines"
+DEFAULT_EXCHANGE = "binance"   # wird vom Agenten auf cfg["exchange"] gesetzt (für fetch_range im Backtest)
+_noted = set()
+_down = {}   # Quelle → Zahl der Fehlschläge in diesem Lauf (nach 3 Fehlern wird sie übersprungen)
+
+
+def _note(msg):
+    """Hinweis nur einmal pro Lauf ins Protokoll schreiben."""
+    if msg not in _noted:
+        _noted.add(msg)
+        print(msg, flush=True)
+
 
 def _frame(rows):
     df = pd.DataFrame(rows, columns=COLS)
@@ -23,8 +38,12 @@ def _frame(rows):
 def fetch_ohlcv(exchange: str, symbol: str, timeframe: str, limit: int = 300) -> pd.DataFrame:
     """Liefert nur ABGESCHLOSSENE Kerzen (die laufende Kerze wird entfernt)."""
     ex = exchange.lower()
-    if ex == "binance":
-        r = requests.get("https://data-api.binance.vision/api/v3/klines",
+    if ex == "binance_futures":
+        r = requests.get(FAPI, params={"symbol": symbol, "interval": timeframe, "limit": limit + 1}, timeout=15)
+        r.raise_for_status()
+        rows = [k[:6] for k in r.json()]
+    elif ex == "binance":
+        r = requests.get(SPOT,
                          params={"symbol": symbol, "interval": timeframe, "limit": limit + 1},
                          timeout=15)
         r.raise_for_status()
@@ -60,40 +79,60 @@ def fetch_ohlcv(exchange: str, symbol: str, timeframe: str, limit: int = 300) ->
     return df.iloc[:-1].reset_index(drop=True)  # laufende Kerze verwerfen
 
 
-FALLBACK_ORDER = ["binance", "kraken", "okx", "bybit"]
+FALLBACK_ORDER = ["binance_futures", "binance", "kraken", "okx", "bybit"]
 
 
 def fetch_with_fallback(exchange: str, symbol: str, timeframe: str, limit: int = 300) -> pd.DataFrame:
     """Probiert zuerst die eingestellte Börse, dann automatisch die anderen."""
-    order = [exchange] + [e for e in FALLBACK_ORDER if e != exchange]
+    order = [exchange] + [e for e in FALLBACK_ORDER if e != exchange and not
+                          (e == "binance_futures" and exchange != "binance_futures")]
     errors = []
     for ex in order:
+        if _down.get(ex, 0) >= 3 and ex != order[-1]:
+            errors.append(f"{ex}: übersprungen")
+            continue
         try:
             df = fetch_ohlcv(ex, symbol, timeframe, limit)
             if len(df) >= 100:
+                if ex != exchange:
+                    _note(f"⚠️ Kursdaten: {exchange} nicht erreichbar ({' | '.join(errors)[:160]}) → nutze {ex}")
+                else:
+                    _note(f"📡 Kursdaten: {ex}")
                 return df
             errors.append(f"{ex}: zu wenig Kerzen")
         except Exception as e:  # nächste Börse versuchen
+            _down[ex] = _down.get(ex, 0) + 1
             errors.append(f"{ex}: {str(e)[:80]}")
     raise RuntimeError(" | ".join(errors))
 
 
 def fetch_range(symbol: str, timeframe: str, start, end) -> pd.DataFrame:
     """Historische Kerzen von Binance zwischen start und end (pd.Timestamp, UTC) – für den Backtest.
-    Nur abgeschlossene Kerzen."""
+    Futures, wenn exchange = binance_futures (sonst/bei Sperre Spot). Nur abgeschlossene Kerzen."""
+    if DEFAULT_EXCHANGE == "binance_futures" and _down.get("binance_futures", 0) < 3:
+        try:
+            df = _fetch_range(FAPI, symbol, timeframe, start, end, 1500)
+            _note("📡 Backtest-Daten: binance_futures")
+            return df
+        except Exception as e:
+            _down["binance_futures"] = _down.get("binance_futures", 0) + 1
+            _note(f"⚠️ Backtest-Daten: binance_futures nicht erreichbar ({str(e)[:120]}) → nutze Binance Spot")
+    return _fetch_range(SPOT, symbol, timeframe, start, end, 1000)
+
+
+def _fetch_range(url, symbol, timeframe, start, end, page):
     s_ms, e_ms = int(start.timestamp() * 1000), int(end.timestamp() * 1000)
     rows = []
     while s_ms < e_ms:
-        r = requests.get("https://data-api.binance.vision/api/v3/klines",
-                         params={"symbol": symbol, "interval": timeframe, "startTime": s_ms,
-                                 "endTime": e_ms, "limit": 1000}, timeout=20)
+        r = requests.get(url, params={"symbol": symbol, "interval": timeframe, "startTime": s_ms,
+                                      "endTime": e_ms, "limit": page}, timeout=20)
         r.raise_for_status()
         part = [k[:6] for k in r.json()]
         if not part:
             break
         rows += part
         s_ms = int(part[-1][0]) + 1
-        if len(part) < 1000:
+        if len(part) < page:
             break
     if not rows:
         raise RuntimeError(f"Binance: keine historischen Daten für {symbol} {timeframe}")

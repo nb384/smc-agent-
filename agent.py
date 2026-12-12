@@ -17,6 +17,7 @@ from pathlib import Path
 
 import yaml
 
+import data
 from data import fetch_with_fallback
 from notifier import Notifier
 from strategy import analyze
@@ -133,6 +134,7 @@ def main():
 
     load_env()
     cfg = yaml.safe_load(Path(args.config).read_text())
+    data.DEFAULT_EXCHANGE = cfg.get("exchange", "binance")  # Backtest nutzt dieselbe Kursquelle
     notifier = Notifier(cfg)
 
     if args.test:
