@@ -11597,6 +11597,94 @@
       "r": 0.5,
       "closed": "2026-10-13T17:50:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "CHoCH",
+        "zone": "OB",
+        "sweep": false,
+        "htf_fvg": true,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 0.5,
+      "closed": "2026-10-12T04:00:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "zone": "FVG",
+        "sweep": true,
+        "htf_fvg": true,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": true,
+        "sd_zone": "keine",
+        "ote": false,
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-12T09:15:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": true,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-12T14:45:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "Displacement",
+        "zone": "OB",
+        "sweep": false,
+        "htf_fvg": true,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "BTCUSDT",
+        "richtung": "SHORT"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-12T20:00:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -12242,23 +12330,23 @@
   "bt": {
     "version": 4,
     "cursor": {
-      "BTCUSDT|15m": "2026-10-13T00:00:00+00:00",
+      "BTCUSDT|15m": "2026-10-12T00:00:00+00:00",
       "BTCUSDT|5m": "2026-10-13T00:00:00+00:00",
       "XRPUSDT|15m": "2026-10-13T00:00:00+00:00",
       "XRPUSDT|5m": "2026-10-13T00:00:00+00:00"
     },
     "days": {
-      "BTCUSDT|15m": 56,
+      "BTCUSDT|15m": 57,
       "BTCUSDT|5m": 56,
       "XRPUSDT|15m": 56,
       "XRPUSDT|5m": 56
     }
   },
   "bt_night": {
-    "units": 224,
-    "trades": 460,
-    "wins": 200,
-    "r": 56.124468760969016,
-    "signals": 975
+    "units": 225,
+    "trades": 464,
+    "wins": 201,
+    "r": 53.62446876096902,
+    "signals": 985
   }
 }
