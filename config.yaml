@@ -25,7 +25,8 @@ timeframes:
 # killzone_only / trend_only: true = alle Modelle, oder Liste = nur diese Modelle (trend_only = nur MIT dem HTF-Trend).
 # Modell-Vergleich 11.12. (10.10.–09.12., BTC/XRP/ETH/SOL): Breaker/Mitigation 5m 93 Tr, 45 %, +20,3 R ·
 #   OTE 15m in Killzone 27 Tr, 56 %, +12,6 R · Sweep 5m mit Trend +32,0 R (gegen Trend −17,9 R, Killzone-Filter nur +15,1 R)
-  - {ltf: 15m, htf: 4h,  min_score: 70, counter_min_score: 70, killzone_only: [OTE], models: [Sweep, Retracement, OTE, Breaker, Mitigation]}
+# Backtest v4 (90 Tage, BTC+XRP): 15m in Killzone 49 %, +67,6 R · außerhalb Retracement −14,7 R, Sweep −0,2 R → 15m nur Killzone
+  - {ltf: 15m, htf: 4h,  min_score: 70, counter_min_score: 70, killzone_only: true, models: [Sweep, Retracement, OTE, Breaker, Mitigation]}
   - {ltf: 5m,  htf: 1h,  min_score: 65, counter_min_score: 60, only_limit: true, trend_only: [Sweep], models: [Sweep, Breaker, Mitigation]}
   # 1m aus: OTE im 70-Tage-Backtest (29.09.–08.12.) 207 Trades, −10,5 R; auf 5m 85 Trades, −5,4 R
   # - {ltf: 1m,  htf: 15m, min_score: 70, counter_min_score: 65, only_limit: true, killzone_only: true, models: [OTE]}
@@ -46,7 +47,7 @@ active_hours:
 backtest:
   enabled: true
   max_days: 90                 # so viele Tage pro Coin/Timeframe maximal zurück testen
-  version: 4                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
+  version: 5                   # bei Strategie-Änderung erhöhen: alte Backtest-Trades werden gelöscht, neu getestet
   forward_bars: 1000           # wie lange ein Backtest-Trade höchstens verfolgt wird (Kerzen)
 
 strategy:
