@@ -169,7 +169,8 @@ def main():
             left = args.duration * 60 - (time.time() - start) if args.duration else 1e9
             if left > 5 * 60:
                 run_backtest_unit(cfg, state)
-        if data.LAST_SOURCE and state.get("datenquelle") != data.LAST_SOURCE:
+        if data.LAST_SOURCE and (state.get("datenquelle") != data.LAST_SOURCE
+                                 or state.get("datenquelle_fehler") != data.ERRORS):
             state["datenquelle"] = data.LAST_SOURCE  # sichtbar in state.json: binance_futures oder Rückfall
             state["datenquelle_fehler"] = dict(data.ERRORS)
             save_state(state)
