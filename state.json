@@ -12689,6 +12689,66 @@
       "r": -1.0,
       "closed": "2026-10-07T00:05:00+00:00",
       "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "zone": "OB",
+        "price_action": false,
+        "equal_level": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "win",
+      "r": 0.5,
+      "closed": "2026-10-06T06:00:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Retracement",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "BOS",
+        "zone": "OB",
+        "sweep": false,
+        "htf_fvg": false,
+        "killzone": false,
+        "discount": true,
+        "starker_impuls": false,
+        "sd_zone": "keine",
+        "ote": true,
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-05T03:45:00+00:00",
+      "bt": true
+    },
+    {
+      "f": {
+        "modell": "Sweep",
+        "tf": "15m",
+        "trend": "mit",
+        "struktur": "MSS",
+        "zone": "FVG",
+        "price_action": true,
+        "equal_level": false,
+        "killzone": true,
+        "sd_zone": "keine",
+        "symbol": "BTCUSDT",
+        "richtung": "LONG"
+      },
+      "outcome": "loss",
+      "r": -1.0,
+      "closed": "2026-10-05T14:30:00+00:00",
+      "bt": true
     }
   ],
   "last_report_n": 99,
@@ -13334,23 +13394,23 @@
   "bt": {
     "version": 4,
     "cursor": {
-      "BTCUSDT|15m": "2026-10-06T00:00:00+00:00",
+      "BTCUSDT|15m": "2026-10-05T00:00:00+00:00",
       "BTCUSDT|5m": "2026-10-06T00:00:00+00:00",
       "XRPUSDT|15m": "2026-10-06T00:00:00+00:00",
       "XRPUSDT|5m": "2026-10-06T00:00:00+00:00"
     },
     "days": {
-      "BTCUSDT|15m": 63,
+      "BTCUSDT|15m": 64,
       "BTCUSDT|5m": 63,
       "XRPUSDT|15m": 63,
       "XRPUSDT|5m": 63
     }
   },
   "bt_night": {
-    "units": 252,
-    "trades": 514,
-    "wins": 215,
-    "r": 41.72929008354541,
-    "signals": 1102
+    "units": 253,
+    "trades": 517,
+    "wins": 216,
+    "r": 40.22929008354539,
+    "signals": 1108
   }
 }
