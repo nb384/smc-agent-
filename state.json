@@ -17739,5 +17739,6 @@
       "XRPUSDT|5m": 90
     }
   },
-  "bt_night": {}
+  "bt_night": {},
+  "datenquelle": "binance"
 }
