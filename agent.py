@@ -171,6 +171,7 @@ def main():
                 run_backtest_unit(cfg, state)
         if data.LAST_SOURCE and state.get("datenquelle") != data.LAST_SOURCE:
             state["datenquelle"] = data.LAST_SOURCE  # sichtbar in state.json: binance_futures oder Rückfall
+            state["datenquelle_fehler"] = dict(data.ERRORS)
             save_state(state)
         if args.git:
             git_sync(state)

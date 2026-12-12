@@ -17,7 +17,8 @@ FAPI = "https://fapi.binance.com/fapi/v1/klines"
 SPOT = "https://data-api.binance.vision/api/v3/klines"
 DEFAULT_EXCHANGE = "binance"   # wird vom Agenten auf cfg["exchange"] gesetzt (für fetch_range im Backtest)
 _noted = set()
-LAST_SOURCE = None   # zuletzt genutzte Kursquelle (wird in state.json vermerkt)
+LAST_SOURCE = None
+ERRORS = {}   # letzter Fehler je Quelle (wird in state.json vermerkt)   # zuletzt genutzte Kursquelle (wird in state.json vermerkt)
 _down = {}   # Quelle → Zahl der Fehlschläge in diesem Lauf (nach 3 Fehlern wird sie übersprungen)
 
 
@@ -49,6 +50,16 @@ def fetch_ohlcv(exchange: str, symbol: str, timeframe: str, limit: int = 300) ->
                          timeout=15)
         r.raise_for_status()
         rows = [k[:6] for k in r.json()]
+    elif ex == "okx_swap":  # OKX USDT-Perpetual (BTC-USDT-SWAP)
+        inst = symbol.replace("USDT", "-USDT-SWAP")
+        r = requests.get("https://www.okx.com/api/v5/market/candles",
+                         params={"instId": inst, "bar": _TF_OKX[timeframe], "limit": min(limit + 1, 300)},
+                         timeout=15)
+        r.raise_for_status()
+        j = r.json()
+        if j.get("code") not in ("0", 0):
+            raise ValueError(f"OKX: {j.get('msg')}")
+        rows = [k[:6] for k in j["data"]]
     elif ex == "bybit":
         r = requests.get("https://api.bybit.com/v5/market/kline",
                          params={"category": "linear", "symbol": symbol,
@@ -80,13 +91,14 @@ def fetch_ohlcv(exchange: str, symbol: str, timeframe: str, limit: int = 300) ->
     return df.iloc[:-1].reset_index(drop=True)  # laufende Kerze verwerfen
 
 
-FALLBACK_ORDER = ["binance_futures", "binance", "kraken", "okx", "bybit"]
+FALLBACK_ORDER = ["binance_futures", "okx_swap", "bybit", "binance", "kraken", "okx"]
+FUTURES = ("binance_futures", "okx_swap", "bybit")   # Perpetuals; nur genutzt, wenn exchange eine davon ist
 
 
 def fetch_with_fallback(exchange: str, symbol: str, timeframe: str, limit: int = 300) -> pd.DataFrame:
     """Probiert zuerst die eingestellte Börse, dann automatisch die anderen."""
     order = [exchange] + [e for e in FALLBACK_ORDER if e != exchange and not
-                          (e == "binance_futures" and exchange != "binance_futures")]
+                          (e in FUTURES and exchange not in FUTURES)]
     errors = []
     for ex in order:
         if _down.get(ex, 0) >= 3 and ex != order[-1]:
@@ -105,6 +117,7 @@ def fetch_with_fallback(exchange: str, symbol: str, timeframe: str, limit: int =
             errors.append(f"{ex}: zu wenig Kerzen")
         except Exception as e:  # nächste Börse versuchen
             _down[ex] = _down.get(ex, 0) + 1
+            ERRORS[ex] = str(e)[:120]
             errors.append(f"{ex}: {str(e)[:80]}")
     raise RuntimeError(" | ".join(errors))
 
