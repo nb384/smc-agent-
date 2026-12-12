@@ -17607,11 +17607,5 @@
       "XRPUSDT|5m": 90
     }
   },
-  "bt_night": {
-    "units": 360,
-    "trades": 723,
-    "wins": 313,
-    "r": 96.78607288338029,
-    "signals": 1558
-  }
+  "bt_night": {}
 }
